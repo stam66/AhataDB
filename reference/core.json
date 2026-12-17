@@ -1,0 +1,12 @@
+{
+  "fixture_version": "1",
+  "origin": "Small factual lookup authored for AhataDB; street templates are fictional. Not a comprehensive standards dataset.",
+  "license_id": "MIT",
+  "countries": [
+    {"country_code": "GB", "country_name": "United Kingdom", "currency_code": "GBP", "currency_name": "Pound sterling", "minor_unit_digits": 2, "subdivision_code": "LONDON", "subdivision_name": "London", "locality_name": "London", "postal_code": "SW1A 1AA", "street_template": "{number} Ahata Example Lane", "time_zone_name": "Europe/London"},
+    {"country_code": "GR", "country_name": "Greece", "currency_code": "EUR", "currency_name": "Euro", "minor_unit_digits": 2, "subdivision_code": "ATTICA", "subdivision_name": "Αττική", "locality_name": "Αθήνα", "postal_code": "105 58", "street_template": "Οδός Παραδείγματος Αχάτα {number}", "time_zone_name": "Europe/Athens"},
+    {"country_code": "JP", "country_name": "Japan", "currency_code": "JPY", "currency_name": "Japanese yen", "minor_unit_digits": 0, "subdivision_code": "TOKYO", "subdivision_name": "東京都", "locality_name": "東京", "postal_code": "100-0001", "street_template": "アハタ見本通り {number}", "time_zone_name": "Asia/Tokyo"},
+    {"country_code": "DE", "country_name": "Germany", "currency_code": "EUR", "currency_name": "Euro", "minor_unit_digits": 2, "subdivision_code": "BERLIN", "subdivision_name": "Berlin", "locality_name": "Berlin", "postal_code": "10115", "street_template": "Ahata Musterweg {number}", "time_zone_name": "Europe/Berlin"},
+    {"country_code": "US", "country_name": "United States", "currency_code": "USD", "currency_name": "US dollar", "minor_unit_digits": 2, "subdivision_code": "WA", "subdivision_name": "Washington", "locality_name": "Seattle", "postal_code": "98101", "street_template": "{number} Ahata Example Avenue", "time_zone_name": "America/Los_Angeles"}
+  ]
+}

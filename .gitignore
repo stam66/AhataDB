@@ -1,0 +1,38 @@
+# Python and tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+/build/
+/dist/
+.hypothesis/
+htmlcov/
+.coverage
+coverage.xml
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Generated outputs, local evidence cache and acquired media
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+/databases/
+/exports/
+/work/
+/assets/cache/
+/assets/images/
+/assets/video/
+/assets/audio/
+/assets/documents/
+
+# Host/editor files
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,16 @@
+# Primary references checked
+
+Checked 17 December 2026. These references support design choices; they are not imported datasets or acquired media. API details and dependency versions must be checked again when implementation begins.
+
+| Source | Design relevance |
+| --- | --- |
+| [SQLite STRICT tables](https://www.sqlite.org/stricttables.html) | STRICT support begins at SQLite 3.37.0; supported type names and compatibility limits |
+| [SQLite foreign-key support](https://www.sqlite.org/foreignkeys.html) | Enablement per connection, parent-key requirements and limitations |
+| [SQLite PRAGMA reference](https://www.sqlite.org/pragma.html) | Foreign-key read-back, integrity and foreign-key checks; enable enforcement before transactions |
+| [Faker documentation: seeding](https://faker.readthedocs.io/en/master/#seeding-the-generator) | Independent instance seeds; generated results can change even across patch versions |
+| [Openverse API](https://api.openverse.org/v1/) | CC0 filtering, image/audio metadata, optional authentication and rate-limited access |
+| [Openverse verification guidance](https://docs.openverse.org/api/reference/made_with_ov.html) | Licence metadata must be verified before using a particular work |
+| [Openverse terms of service](https://docs.openverse.org/terms_of_service) | Respect hosting/source terms; Openverse does not verify ownership/licensing |
+| [Creative Commons CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Meaning of CC0 and retained privacy, publicity and other rights |
+| [Open Source Initiative MIT licence](https://opensource.org/license/mit) | Standard MIT licence text and SPDX identifier |
+| [IANA example domains](https://www.iana.org/help/example-domains) | Reserved domains suitable for documentation and generated contacts |

@@ -1,0 +1,47 @@
+# Testing strategy
+
+This is the project-wide test strategy. Phase 1 implements Core unit, integrity, semantic, snapshot, CLI and failure-handling tests, plus wheel/SQLite CLI checks. See `validation.md` for executed results. Retail, Health, Media and six-distribution checks below remain planned for their phases.
+
+## Test layers
+
+| Layer | Required evidence |
+| --- | --- |
+| Unit | Profile parsing, infeasible-count rejection, seed derivation, ID allocation, fixed-date handling, currency rounding and canonical serialization |
+| Schema integrity | Each module creates in a fresh file; foreign-key enforcement reads back as enabled; positive and negative tests cover NOT NULL, CHECK, UNIQUE, FK and trigger behaviour |
+| Source consistency | Validate typed records and every table relationship before projection; party subtype completeness, acyclic hierarchies, dates, locality rules and reference fixture coverage |
+| Module scenarios | Retail ledger reconciliation, Health scenario rules, Media provenance and binary checks |
+| Distribution | Dependency closure, table/view/trigger inventory, common-row equality, optional bridges and Lite payload exclusion |
+| Reproducibility | Independent processes with the same pinned inputs produce equal canonical table digests; changed seeds change generated content while preserving invariants |
+| Packaging and examples | Installed wheel finds SQL resources from outside the repository; documented sample queries execute on appropriate files |
+| Failure behaviour | Invalid config, interrupted build, unavailable optional assets and corrupt payloads fail without replacing prior valid outputs |
+
+## SQLite integrity and negative tests
+
+Every generated file must return exactly `ok` from `PRAGMA integrity_check` and zero rows from `PRAGMA foreign_key_check`. Neither is a substitute for the other: [SQLite documents the checks separately](https://www.sqlite.org/pragma.html). All test connections must enable foreign keys explicitly, so tests cannot pass by accidentally leaving enforcement off.
+
+Exercise both INSERT and UPDATE rejection paths for wrong-kind subtypes, duplicate primary contacts/addresses, same-organisation violations, invalid flags, direct self-links and multi-node cycles. Test that NULL optional links remain valid. A schema inventory test ensures expected STRICT tables, keys, indexes, triggers and views exist. Validate query plans for common employee, order and inventory queries on representative data without fragile exact-plan snapshots.
+
+Cross-table invariants that SQLite does not fully enforce must have standalone validator tests that deliberately corrupt a small fixture. Missing party subtypes, invalid calendar dates and inactive managers are examples. Published databases should be accompanied by a validator users can run after editing them.
+
+## Domain consistency
+
+- **Core:** every party has exactly one matching subtype; all hierarchy graphs are acyclic; departments/managers/locations use the right organisation; employee dates follow birth dates and the declared snapshot policy; primary contacts/addresses satisfy the model; addresses use coherent country/subdivision components; configured locales and time zones are supported. At least one primary currency exists for each configured country.
+- **Retail:** item amounts and discounts reproduce order and invoice totals using documented rounding; payments and refunds reference valid allocations/currencies; return quantities cannot exceed fulfilled quantities; refunded amounts cannot exceed permitted paid/credited amounts; balances reconcile to stock movements; status/date sequences are valid. Small fixtures include partial payments, partial returns and zero-decimal currencies.
+- **Health:** appointments, encounters, diagnoses, procedures, prescriptions, administrations, labs, measurements and reports follow scenario timelines; units match quantities; reference ranges are scenario-specific; age-dependent rules use the simulated date. Tests verify synthetic scenario consistency, not clinical truth. Scenario review and limits must be documented.
+- **Media:** every embedded external representation is verified CC0 and approved; hash/length/MIME checks match actual bytes; derivatives trace to originals; unknown licence status fails closed; no real-person photographs are linked to fictional identities; missing BLOBs remain valid metadata-only records.
+
+Use parameterised pytest tests plus Hypothesis for boundaries such as date intervals, minor-unit rounding, counts and graph edits. Keep a tiny deterministic original fixture for each difficult scenario; do not depend only on large random samples for coverage.
+
+## Distributions and reproducibility
+
+Build all six files from one tiny snapshot. Compare sorted common Core rows and stable IDs across every file. Compare Retail, Health and Media metadata rows against the integrated file wherever those modules exist. Differences in metadata describing the distribution itself are expected. Lite must match all integrated domain rows except the payload table, which must have zero rows. Media payloads common to full and Media-only files must have equal content hashes.
+
+Check that SQL objects never reference missing sibling-module tables. Execute every supplied view and representative example query in each applicable distribution; include fresh connections with no attached companion database. Assert that downloaded-asset count zero and absent credentials are supported. Include empty collections, optional contacts and boundary counts where permitted.
+
+Compare canonical data using explicit table/key order and type tags, not incidental SELECT order or SQLite file bytes. Use separate processes and working directories to expose global random-state and path assumptions. Change module-specific generator behaviour in a fixture to demonstrate it does not change Core streams. Do not promise that profiles of different sizes are prefixes of each other.
+
+## Pipeline and CI isolation
+
+Default tests and builds have network disabled. Asset client tests use mocked responses for licence filtering, redirects, rate limits, Retry-After handling, timeouts, invalid MIME, duplicate content, oversized images and changed hashes. A tiny original image fixture tests resizing, orientation, metadata removal and derivative lineage. Source verification and approval are state transitions tested independently of downloads. External live API checks are opt-in and never block offline CI.
+
+Initial CI should test supported Python versions, Linux and macOS, and runtime capability detection; record SQLite versions rather than assuming OS defaults. Test the minimum supported SQLite runtime in a controlled job before claiming that baseline. Run tiny tests on each change, small builds at milestones and larger performance checks when relevant. Establish time/memory/file-size budgets from actual baselines instead of inventing them in advance.

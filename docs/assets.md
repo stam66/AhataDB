@@ -1,0 +1,56 @@
+# Optional asset acquisition and provenance
+
+Status: pipeline design only. No candidates have been discovered, downloaded or approved. Bulk acquisition requires explicit owner authorisation. The database builder must not call the network.
+
+## Separate workflow
+
+1. **Discover candidates:** an explicitly invoked client queries the [Openverse API](https://api.openverse.org/v1/) with `license=cc0`. Preserve provider metadata and original landing URLs. Exclude Public Domain Mark (`pdm`), other CC licences and missing licence declarations; public-domain status alone does not satisfy this project's CC0 policy.
+2. **Verify original sources:** inspect the original landing page and identify an unambiguous CC0 1.0 declaration applying to the exact asset. Record source URL, access/verification time, reviewer notes and an evidence reference/hash. Search-result labels are insufficient: [Openverse itself requires users to verify licence information](https://docs.openverse.org/api/reference/made_with_ov.html).
+3. **Review candidates manually:** present the candidate's subject, provenance, verified declaration and intended use. A preview, if acquired during an authorised run, remains a quarantined candidate. Record approval/rejection and who made the decision. Never auto-approve based on API filters or licence text matching alone.
+4. **Fetch approved content:** cache original bytes by SHA-256, with bounded requests, timeout and size limits. Verify content type and actual decoding. Respect provider terms, Openverse response limits and Retry-After; use bounded backoff rather than hardcoded throughput assumptions. Optional credentials come from the environment and never enter manifests or logs.
+5. **Deduplicate:** SHA-256 identifies byte duplicates. A versioned perceptual image hash flags possible visual duplicates for review, without silently discarding different crops or provenance. Multiple source claims may point to the same content hash.
+6. **Process images:** use Pillow for orientation correction, pixel/dimension limits, resizing, colour-mode handling and explicit JPEG/PNG/WebP compression settings. Strip EXIF location and other unnecessary embedded personal metadata from distributed derivatives. Preserve originals in the local cache; record processor version, recipe and output hash. Never fabricate an original hash from a transformed file.
+7. **Integrate locally:** read only reviewed manifest entries and hash-verified local bytes into Media tables and optional BLOBs. Validate provenance and derivative lineage again at build time. Unapproved/missing-source candidates cannot become embedded assets.
+
+Openverse discovery currently concerns images and audio; do not assume it provides video and PDF discovery. Original generated video, audio, images and PDF documents provide offline fixtures for all categories. Tools for producing those formats are selected and documented during Phase 3; Pillow is an image tool, not the whole multimedia pipeline.
+
+## Approval states
+
+Use a candidate ledger with `discovered → source_verified → approved → cached → processed → integrated`, plus `rejected` and `unverifiable` terminal outcomes. Each transition stores evidence and actor/time. A cached preview is not an approved asset. Approval is bound to the source declaration, content hash once acquired, allowed usage and processing recipe; changed content or licence evidence requires review before reintegration.
+
+Keep candidate/operational logs separate from the distributable manifest. The release manifest lists only original project assets or externally verified, approved assets actually referenced by the source snapshot. Retain a reviewable decision history locally. Never rewrite source evidence to make a candidate appear eligible.
+
+## Manifest contract
+
+The tracked [`assets/provenance.json`](../assets/provenance.json) starts as:
+
+```json
+{
+  "manifest_version": "0.1-proposed",
+  "assets": []
+}
+```
+
+This empty document is valid and records that no assets exist yet. Freeze a versioned JSON Schema during Phase 3 before adding populated entries; this document defines the proposed fields, not a claim that an implementation already validates them.
+
+| Field group | Required information for populated entries |
+| --- | --- |
+| Identity | Stable `asset_id`, representation ID, media type, title, subject category and `source_kind` (`original` or `external`) |
+| Original authorship | For original assets: author, generation method/recipe, deterministic seed where applicable, version and `license_id = MIT` |
+| External source | Original landing URL, content URL, creator/credit if stated, provider, optional Openverse record ID, discovery query and retrieval time |
+| Licence verification | For external assets: `license_id = CC0-1.0`, canonical licence URL, exact source declaration reference, verification time and evidence hash/relative evidence reference |
+| Human decision | Reviewer identity, approval time, decision and intended allowed linkage; external entries must have an explicit approved decision |
+| Original content | SHA-256, byte length, detected MIME type, dimensions or duration where applicable |
+| Derivatives | Representation ID, parent original/representation ID, recipe, tool versions, SHA-256, byte length and format/dimensions |
+| Privacy review | Whether real identifiable individuals are present, reviewer outcome and prohibited/allowed usage |
+| Build linkage | Snapshot asset/representation IDs; optional cache locator relative to the cache root in local operational data only |
+
+Unknown or incomplete external verification fields block inclusion. Do not use placeholder URLs, invented approvals or pretend CC0 declarations in a real manifest. Public provenance must contain no secrets, access tokens, private host paths or unnecessary reviewer contact information. Database metadata and the shipped manifest must reconcile by ID and hash.
+
+Licence declaration evidence may be a small redistributable excerpt or an authored verification record with source URLs and hashes. Do not automatically redistribute complete third-party landing pages, thumbnails or source metadata dumps under MIT. Review evidence rights before committing or shipping it; keep non-redistributable evidence in the private local cache with a public factual verification summary.
+
+## Linkage and distribution policy
+
+Photographs of real identifiable individuals must never be associated with fictional personal or clinical records, including employees, customers, clinicians and patients. Restrict those links to original non-identifying placeholder graphics, such as geometric avatars. Real-person photographs, if ever retained as standalone CC0 Media examples, need a reviewed usage restriction and must not be attached to fictional identities. CC0 does not itself resolve privacy/publicity rights; [Creative Commons describes those retained rights](https://creativecommons.org/publicdomain/zero/1.0/).
+
+Full and Media distributions can embed approved local content as BLOBs; Lite embeds none. No distribution requires network access, a cache directory or working third-party URLs for relational queries. If the asset pipeline is never run, original offline fixtures and/or zero-asset metadata remain supported. Bulk discovery/download runs and public distribution remain separately authorised actions.

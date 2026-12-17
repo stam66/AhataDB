@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools==84.2.1", "wheel==0.48.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ahatadb"
+version = "0.1.0.dev0"
+description = "Reproducible synthetic example databases for development and education"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Stamatis Kapetanakis"}]
+dependencies = ["Faker==40.69.0"]
+
+[project.optional-dependencies]
+dev = [
+  "build==1.6.1",
+  "hypothesis==6.177.1",
+  "pip-tools==7.7.0",
+  "pytest==9.2.0",
+  "ruff==0.17.7",
+  "setuptools==84.2.1",
+  "wheel==0.48.0",
+]
+
+[project.scripts]
+ahatadb = "ahatadb.cli:main"
+
+[tool.setuptools]
+include-package-data = false
+packages = [
+  "ahatadb", "ahatadb.model", "ahatadb.generators", "ahatadb.build",
+  "ahatadb.backends", "ahatadb.schema", "ahatadb.reference",
+  "ahatadb.profiles", "ahatadb.requirements",
+]
+
+[tool.setuptools.package-dir]
+"" = "src"
+"ahatadb.schema" = "schema"
+"ahatadb.reference" = "reference"
+"ahatadb.profiles" = "config"
+"ahatadb.requirements" = "requirements"
+
+[tool.setuptools.package-data]
+"ahatadb.schema" = ["*.sql"]
+"ahatadb.reference" = ["*.json"]
+"ahatadb.profiles" = ["*.toml"]
+"ahatadb.requirements" = ["runtime.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

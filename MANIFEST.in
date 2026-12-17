@@ -1,0 +1,6 @@
+include AGENTS.md .env.example .gitignore
+recursive-include docs *.md *.sql
+recursive-include requirements *.txt
+recursive-include scripts *.py
+recursive-include tests *.py
+include assets/provenance.json
