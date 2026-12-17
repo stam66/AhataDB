@@ -1,6 +1,6 @@
--- Ahata Core schema 0.1.0. Enable/verify foreign_keys before running this script.
+-- Ahata Core schema 0.2.0. Enable/verify foreign_keys before running this script.
 -- All personal/organisational records are synthetic; lookup facts are authored.
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;
 
 CREATE TABLE core_country (
     country_code TEXT PRIMARY KEY CHECK (country_code GLOB '[A-Z][A-Z]'),
@@ -173,7 +173,7 @@ CREATE INDEX ix_core_employee_manager ON core_employee(manager_employee_id, empl
 CREATE TABLE meta_build (
     build_id INTEGER PRIMARY KEY CHECK (build_id = 1),
     dataset_id TEXT NOT NULL CHECK (length(dataset_id) = 64),
-    distribution_name TEXT NOT NULL CHECK (distribution_name = 'AhataCore'),
+    distribution_name TEXT NOT NULL CHECK (length(trim(distribution_name)) > 0),
     as_of_date TEXT NOT NULL,
     config_json TEXT NOT NULL CHECK (json_valid(config_json)),
     config_sha256 TEXT NOT NULL CHECK (length(config_sha256) = 64),
@@ -183,11 +183,12 @@ CREATE TABLE meta_build (
     lock_sha256 TEXT NOT NULL,
     source_runtime_json TEXT NOT NULL CHECK (json_valid(source_runtime_json)),
     build_runtime_json TEXT NOT NULL CHECK (json_valid(build_runtime_json)),
-    synthetic_notice TEXT NOT NULL CHECK (length(trim(synthetic_notice)) > 0)
+    synthetic_notice TEXT NOT NULL CHECK (length(trim(synthetic_notice)) > 0),
+    source_manifest_json TEXT NOT NULL CHECK (json_valid(source_manifest_json))
 ) STRICT;
 
 CREATE TABLE meta_module (
-    module_name TEXT PRIMARY KEY CHECK (module_name = 'core'),
+    module_name TEXT PRIMARY KEY CHECK (length(trim(module_name)) > 0),
     schema_version TEXT NOT NULL
 ) STRICT;
 

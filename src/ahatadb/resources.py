@@ -35,7 +35,7 @@ def source_identities() -> tuple[tuple[str, str], ...]:
     # marker modules from the code hash in both layouts, and hash their data explicitly.
     root = files("ahatadb")
     code = []
-    for subdir in ("", "model", "generators", "build", "backends"):
+    for subdir in ("", "model", "generators", "build", "backends", "assets"):
         directory = root if not subdir else root.joinpath(subdir)
         for item in sorted(directory.iterdir(), key=lambda item: item.name):
             if item.name.endswith(".py"):

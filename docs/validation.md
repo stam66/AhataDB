@@ -1,5 +1,7 @@
 # Phase 1 verification
 
+Historical Phase 1 report. The owner subsequently configured/pushed the remote and authorised Retail. Current Phase 2 results and format compatibility are in `phase2-validation.md`.
+
 Verified locally on 17 December 2026. Repository: `~/Developer/AhataDB`. Architecture approval and Phase 1 authorisation are recorded in `review.md`.
 
 ## Executed checks

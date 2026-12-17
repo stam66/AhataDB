@@ -1,6 +1,6 @@
 # Development roadmap
 
-The architecture was approved on 17 December 2026. Phase 1 is implemented locally; executed checks are recorded in `validation.md`. Phase numbers describe dependency order; releases and asset downloads retain separate authorisation requirements. No dates or performance commitments are implied.
+The architecture was approved on 17 December 2026. All four modules, integration bridges and six database distributions are implemented locally; executed checks are recorded in `validation.md`, `phase2-validation.md`, `phase3-validation.md`, `phase4-validation.md`, `phase5-validation.md` and `phase6-validation.md`. External acquisition remains on hold. Phase numbers describe dependency order; releases and asset downloads retain separate authorisation requirements. No dates or performance commitments are implied.
 
 | Phase | Deliverables | Acceptance criteria |
 | --- | --- | --- |
@@ -23,3 +23,5 @@ Health follows documented synthetic scenario templates. Names, addresses and nat
 ## Release readiness
 
 Before any public release, assemble the exact reviewed build, tests, SQL examples, source snapshot identity, dependency lock, licence files, asset manifest, redistributable provenance evidence and distribution checksums. Clearly mark all personal/clinical content as synthetic in documentation and build metadata. Decide migration compatibility and support policy before naming a release v1.0. Preparing these materials is distinct from publishing them.
+
+Phase 6 native PostgreSQL/MySQL/MariaDB implementation and local conformance are complete. Additional version/engine coverage, performance/streaming work and a public release remain separate future work. Publication and acquisition stay on hold.

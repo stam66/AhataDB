@@ -1,6 +1,6 @@
 # Initial Core relational schema
 
-**Approved and implemented in Phase 1.** The executable DDL is [`schema/core.sql`](../schema/core.sql). This specification covers thirteen domain tables and the three build metadata tables described in [the architecture](architecture.md). Types follow [the naming conventions](naming.md).
+**Approved and implemented in Phase 1, with format-2 metadata added in Phase 2.** The executable DDL is [`schema/core.sql`](../schema/core.sql). This specification covers thirteen domain tables and the three build metadata tables described in [the architecture](architecture.md). Types follow [the naming conventions](naming.md).
 
 The initial Core is an organisational **snapshot** with employment date ranges. Ownership, department membership, reporting lines, addresses and contacts describe the configured simulated date. Rehire episodes, multiple simultaneous positions within one employer and historical reporting lines are deferred. Do not imply that these snapshot tables preserve history.
 

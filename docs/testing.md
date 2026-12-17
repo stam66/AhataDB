@@ -1,6 +1,6 @@
 # Testing strategy
 
-This is the project-wide test strategy. Phase 1 implements Core unit, integrity, semantic, snapshot, CLI and failure-handling tests, plus wheel/SQLite CLI checks. See `validation.md` for executed results. Retail, Health, Media and six-distribution checks below remain planned for their phases.
+This is the project-wide test strategy. Phase 1 implements Core unit, integrity, semantic, snapshot, CLI and failure-handling tests, plus wheel/SQLite CLI checks. See `validation.md` for executed results. Phase 2 adds Retail financial/stock reconciliation, source projection, configuration, money-allocation properties and negative consistency checks; see `phase2-validation.md`. Phase 3 adds original Media formats, BLOB/provenance integrity, safe exports, metadata-only and three-projection tests; see `phase3-validation.md`. Phase 4 adds bounded Health clinical rules, negative timeline/dose/lab/report cases, four-projection checks and base-only Health wheel verification; see `phase4-validation.md`. Phase 5 implements six-distribution equality, Lite exclusion, bridge safety, staged-set failure and set-manifest checks; see `phase5-validation.md`.
 
 ## Test layers
 
@@ -45,3 +45,7 @@ Compare canonical data using explicit table/key order and type tags, not inciden
 Default tests and builds have network disabled. Asset client tests use mocked responses for licence filtering, redirects, rate limits, Retry-After handling, timeouts, invalid MIME, duplicate content, oversized images and changed hashes. A tiny original image fixture tests resizing, orientation, metadata removal and derivative lineage. Source verification and approval are state transitions tested independently of downloads. External live API checks are opt-in and never block offline CI.
 
 Initial CI should test supported Python versions, Linux and macOS, and runtime capability detection; record SQLite versions rather than assuming OS defaults. Test the minimum supported SQLite runtime in a controlled job before claiming that baseline. Run tiny tests on each change, small builds at milestones and larger performance checks when relevant. Establish time/memory/file-size budgets from actual baselines instead of inventing them in advance.
+
+## Native engine conformance
+
+Phase 6 adds checked-in native DDL drift checks and opt-in local-server tests. All six projections are compared with SQLite, including source IDs, typed rows, public view columns/results, Unicode/binary collations, 64-bit IDs, partial uniqueness, FK/CHECK/trigger negatives, BLOB integrity, Lite exclusion, schema body changes and failed new-namespace cleanup. Live tests reject external endpoints and use randomly named disposable namespaces. Default tests do not connect to native servers. See `phase6.md` and `phase6-validation.md`; container CI is configured separately and has not been run remotely.

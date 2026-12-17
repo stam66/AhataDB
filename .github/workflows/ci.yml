@@ -1,4 +1,4 @@
-name: Core checks
+name: AhataDB six-distribution checks
 on: [push, pull_request]
 permissions:
   contents: read
@@ -18,11 +18,61 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m pip install --require-hashes -r requirements/dev.txt
       - run: python -m pip install --no-deps --no-build-isolation -e .
+      - run: python scripts/render_server_schemas.py --check
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q
       - run: python -m build --no-isolation
-      - run: python -m pip download --require-hashes --only-binary=:all: -r requirements/runtime.txt --dest work/wheelhouse
-      - run: python scripts/smoke_wheel.py dist/ahatadb-0.1.0.dev0-py3-none-any.whl --wheelhouse work/wheelhouse
-      - run: ahatadb build --profile small
-      - run: ahatadb validate databases/AhataCore.sqlite
+      - run: python -m pip download --require-hashes --only-binary=:all: -r requirements/media.txt --dest work/wheelhouse
+      - run: python scripts/smoke_wheel.py dist/ahatadb-0.6.0.dev0-py3-none-any.whl --wheelhouse work/wheelhouse
+      - run: ahatadb snapshot --module all --profile small --output exports/integrated-small
+      - run: ahatadb build-set --from-snapshot exports/integrated-small --output databases/six-small
+      - run: ahatadb validate-set databases/six-small
+      - run: ahatadb export-media --from-snapshot exports/integrated-small --output exports/original-media
+
+  native:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['127.0.0.1:55432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_ROOT_HOST: '%'
+        ports: ['127.0.0.1:53306:3306']
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval 2s --health-timeout 5s --health-retries 60
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'yes'
+          MARIADB_ROOT_HOST: '%'
+        ports: ['127.0.0.1:53307:3306']
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 2s --health-timeout 5s --health-retries 60
+    env:
+      AHATADB_TEST_SERVERS: '1'
+      AHATADB_POSTGRES_DSN: 'host=127.0.0.1 port=55432 dbname=postgres user=postgres'
+      AHATADB_MYSQL_JSON: '{"host":"127.0.0.1","port":53306,"user":"root"}'
+      AHATADB_MARIADB_JSON: '{"host":"127.0.0.1","port":53307,"user":"root"}'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --require-hashes -r requirements/dev.txt
+      - run: python -m pip install --require-hashes -r requirements/servers.txt
+      - run: python -m pip install --no-deps --no-build-isolation -e .
+      - run: python scripts/render_server_schemas.py --check
+      - run: pytest tests/test_server_live.py -q

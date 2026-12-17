@@ -1,6 +1,6 @@
 # Optional asset acquisition and provenance
 
-Status: pipeline design only. No candidates have been discovered, downloaded or approved. Bulk acquisition requires explicit owner authorisation. The database builder must not call the network.
+External pipeline status: design only. Original synthetic asset generation/export is implemented in Phase 3; see `media-schema.md`. No external candidates have been discovered, downloaded or approved. Bulk acquisition requires explicit owner authorisation. The database builder must not call the network.
 
 ## Separate workflow
 
@@ -22,7 +22,9 @@ Keep candidate/operational logs separate from the distributable manifest. The re
 
 ## Manifest contract
 
-The tracked [`assets/provenance.json`](../assets/provenance.json) starts as:
+The original review manifest started as the empty example below. Phase 3 now writes version 1.0 original-asset entries to the tracked [`assets/provenance.json`](../assets/provenance.json); the populated contract is documented in `media-schema.md`. Original entries require no external licence verification or candidate approval.
+
+Historical empty review example:
 
 ```json
 {
@@ -31,7 +33,7 @@ The tracked [`assets/provenance.json`](../assets/provenance.json) starts as:
 }
 ```
 
-This empty document is valid and records that no assets exist yet. Freeze a versioned JSON Schema during Phase 3 before adding populated entries; this document defines the proposed fields, not a claim that an implementation already validates them.
+The empty document above is the historical review example. Original manifest version 1.0 is now generated from typed Media records and checked for exact source correspondence on snapshot import. External-candidate validation and its separate schema remain deferred with acquisition; the fields below describe that future workflow.
 
 | Field group | Required information for populated entries |
 | --- | --- |

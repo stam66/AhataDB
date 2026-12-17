@@ -10,7 +10,7 @@ from faker.config import AVAILABLE_LOCALES
 
 from ahatadb.config import CoreConfig
 from ahatadb.model.core import TABLES
-from ahatadb.model.snapshot import Snapshot
+from ahatadb.model.snapshot import Snapshot, table_specs
 
 
 class ValidationError(ValueError):
@@ -262,7 +262,7 @@ def validate_rows(tables: dict[str, list[dict]], as_of_date: date) -> None:
 
 
 def validate_source(snapshot: Snapshot) -> None:
-    if tuple(table.spec for table in snapshot.tables) != TABLES:
+    if tuple(table.spec for table in snapshot.tables) != table_specs(snapshot.modules_json):
         raise ValidationError(["source table order/specifications do not match Core"])
     identities = dict(snapshot.identities)
     hashes = {"generator_sha256", "fixture_sha256", "schema_sha256", "lock_sha256"}
@@ -288,7 +288,7 @@ def validate_source(snapshot: Snapshot) -> None:
         raise ValidationError(["invalid source runtime identity"]) from exc
     config = config_from_json(snapshot.config_json)
     tables = snapshot.row_maps()
-    validate_rows(tables, config.as_of_date)
+    validate_rows({spec.name: tables[spec.name] for spec in TABLES}, config.as_of_date)
     for table in snapshot.tables:
         keys = [tuple(getattr(row, k) for k in table.spec.primary_key) for row in table.rows]
         if keys != sorted(keys):
@@ -302,3 +302,19 @@ def validate_source(snapshot: Snapshot) -> None:
     ):
         if len(tables[table]) != count:
             raise ValidationError([f"{table}: row count does not match source configuration"])
+    if "retail" in json.loads(snapshot.modules_json):
+        from ahatadb.retail_validation import validate_retail_source
+
+        validate_retail_source(snapshot)
+    if "media" in json.loads(snapshot.modules_json):
+        from ahatadb.media_validation import validate_media_source
+
+        validate_media_source(snapshot)
+    if "health" in json.loads(snapshot.modules_json):
+        from ahatadb.health_validation import validate_health_source
+
+        validate_health_source(snapshot)
+    if any(name.startswith("integration_") for name in json.loads(snapshot.modules_json)):
+        from ahatadb.integration_validation import validate_integration_source
+
+        validate_integration_source(snapshot)

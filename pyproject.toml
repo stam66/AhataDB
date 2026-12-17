@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ahatadb"
-version = "0.1.0.dev0"
+version = "0.6.0.dev0"
 description = "Reproducible synthetic example databases for development and education"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -14,7 +14,12 @@ authors = [{name = "Stamatis Kapetanakis"}]
 dependencies = ["Faker==40.69.0"]
 
 [project.optional-dependencies]
+media = ["Pillow==12.2.0"]
+postgresql = ["psycopg[binary]==3.3.10"]
+mysql = ["PyMySQL[rsa]==1.2.4"]
+servers = ["psycopg[binary]==3.3.10", "PyMySQL[rsa]==1.2.4"]
 dev = [
+  "Pillow==12.2.0",
   "build==1.6.1",
   "hypothesis==6.177.1",
   "pip-tools==7.7.0",
@@ -31,7 +36,7 @@ ahatadb = "ahatadb.cli:main"
 include-package-data = false
 packages = [
   "ahatadb", "ahatadb.model", "ahatadb.generators", "ahatadb.build",
-  "ahatadb.backends", "ahatadb.schema", "ahatadb.reference",
+  "ahatadb.backends", "ahatadb.assets", "ahatadb.schema", "ahatadb.reference",
   "ahatadb.profiles", "ahatadb.requirements",
 ]
 
@@ -43,14 +48,15 @@ packages = [
 "ahatadb.requirements" = "requirements"
 
 [tool.setuptools.package-data]
-"ahatadb.schema" = ["*.sql"]
+"ahatadb.schema" = ["*.sql", "integration/*.sql", "postgresql/*.sql", "postgresql/integration/*.sql", "mysql/*.sql", "mysql/integration/*.sql", "mariadb/*.sql", "mariadb/integration/*.sql"]
 "ahatadb.reference" = ["*.json"]
 "ahatadb.profiles" = ["*.toml"]
-"ahatadb.requirements" = ["runtime.txt"]
+"ahatadb.requirements" = ["runtime.txt", "media.txt", "servers.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = ["native: opt-in conformance against explicitly configured local database servers"]
 
 [tool.ruff]
 line-length = 100

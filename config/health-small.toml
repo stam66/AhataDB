@@ -1,0 +1,6 @@
+patients = 500
+clinicians = 20
+facilities = 5
+encounters = 1000
+appointments = 1200
+history_days = 730

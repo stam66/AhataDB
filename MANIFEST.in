@@ -4,3 +4,4 @@ recursive-include requirements *.txt
 recursive-include scripts *.py
 recursive-include tests *.py
 include assets/provenance.json
+include config/servers.compose.yml

@@ -1,0 +1,37 @@
+{
+  "notice": "Original local Ahata codes and illustrative adult outpatient fixtures. Not a terminology standard or clinical guideline.",
+  "condition_type": [
+    ["AH-PREVENTIVE", "Preventive care encounter", 0],
+    ["AH-HYPERTENSION", "Established uncomplicated hypertension", 1],
+    ["AH-DIABETES-T2", "Established type 2 diabetes", 1],
+    ["AH-ANKLE-SPRAIN", "Uncomplicated lateral ankle sprain", 0]
+  ],
+  "procedure_type": [
+    ["AH-PREVENTIVE-REVIEW", "Preventive history and examination"],
+    ["AH-BP-REVIEW", "Blood pressure and treatment review"],
+    ["AH-DIABETES-REVIEW", "Diabetes treatment review"],
+    ["AH-VENEPUNCTURE", "Venous blood specimen collection"],
+    ["AH-ANKLE-EXAM", "Ankle examination and functional review"]
+  ],
+  "medication": [
+    ["AH-AMLODIPINE-5", "amlodipine", 5, "oral"],
+    ["AH-METFORMIN-500", "metformin immediate release", 500, "oral"],
+    ["AH-PARACETAMOL-500", "paracetamol", 500, "oral"]
+  ],
+  "observation_type": [
+    ["systolic_bp", "Systolic blood pressure", "mmHg", 0, 90, 180],
+    ["diastolic_bp", "Diastolic blood pressure", "mmHg", 0, 50, 110],
+    ["pulse", "Pulse rate", "/min", 0, 50, 120],
+    ["respiratory_rate", "Respiratory rate", "/min", 0, 10, 25],
+    ["oxygen_saturation", "Peripheral oxygen saturation", "%", 0, 94, 100],
+    ["temperature", "Body temperature", "Cel", 1, 350, 390],
+    ["height", "Standing height", "cm", 1, 1500, 2000],
+    ["weight", "Body weight", "kg", 1, 500, 1500],
+    ["bmi", "Body mass index", "kg/m2", 2, 1800, 4000],
+    ["pain", "Self-reported pain score (0 to 10)", "score/10", 0, 0, 10]
+  ],
+  "lab_test": [
+    ["AH-HBA1C", "Glycated haemoglobin A1c", "%", 1, 40, 56],
+    ["AH-EGFR", "Reported estimated glomerular filtration rate", "mL/min/1.73m2", 0, 90, null]
+  ]
+}

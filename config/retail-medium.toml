@@ -1,0 +1,7 @@
+customers = 10000
+suppliers = 40
+categories = 20
+products = 5000
+warehouses = 10
+orders = 100000
+order_window_days = 730

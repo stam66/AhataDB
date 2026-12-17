@@ -1,6 +1,6 @@
 # Approved architecture
 
-Status: approved 17 December 2026. Phase 1 Core is implemented; sibling modules, acquisition and integrated distributions remain future work. See `phase1.md` for implementation details.
+Status: approved 17 December 2026. All four modules, integration bridges and six distributions are implemented locally; PostgreSQL and MySQL/MariaDB native support is implemented in Phase 6; external acquisition and publication remain on hold. See `phase1.md` for implementation details.
 
 ## Repository structure
 
@@ -57,7 +57,7 @@ AhataDB/
     └── fixtures/               # tiny original offline fixtures
 ```
 
-Runtime schema resources must be included in built packages, not resolved relative to the caller's working directory. Choose the packaging mechanism in Phase 1 and test an installed wheel outside the source checkout. The implemented `ahatadb` command builds, snapshots and validates Core; see the root README.
+Runtime schema resources must be included in built packages, not resolved relative to the caller's working directory. Choose the packaging mechanism in Phase 1 and test an installed wheel outside the source checkout. The implemented `ahatadb` command builds, snapshots and validates Core, Retail, Media and Health; see the root README.
 
 ## Dependency boundaries
 
@@ -107,7 +107,7 @@ Build metadata tables, available in every distribution:
 
 | Table | Proposed content |
 | --- | --- |
-| `meta_build` | Singleton `build_id = 1`, source `dataset_id`, distribution name, simulated date, config digest, generator identity and runtime/lock identities |
+| `meta_build` | Full source manifest and singleton `build_id = 1`, source `dataset_id`, distribution name, simulated date, config digest, generator identity and runtime/lock identities |
 | `meta_module` | Included module name and schema version, including optional integration modules |
 | `meta_table_digest` | Domain table name, row count and canonical logical SHA-256 for the materialised contents |
 
@@ -146,6 +146,18 @@ Version schemas by module and keep migration files immutable once released. Init
 
 ## Binary and Lite policy
 
-Media separates `media_asset` metadata from optional `media_blob` payload records. Metadata includes size, expected hash, MIME type, origin, dimensions/duration and provenance identity. Original and derived representations have distinct identities with derivation links. BLOB rows contain actual bytes and a foreign key to the corresponding representation; no requirement forces every metadata row to have a BLOB.
+Media separates `media_asset` metadata from optional `media_blob` payload records. Metadata includes size, expected hash, MIME type, origin, dimensions/duration and provenance identity. Original and derived representations have distinct identities with derivation links. BLOB rows contain actual bytes and a foreign key to the corresponding content hash; no requirement forces every metadata row to have a BLOB.
 
-`Ahata.sqlite` and `AhataMedia.sqlite` embed only available, approved local payloads and original generated assets. With no downloads, both still work. `AhataLite.sqlite` retains exactly the integrated metadata and domain rows but has an empty `media_blob` table, including no thumbnails or other small BLOB payloads. This is a stricter, simpler interpretation of “without large binary assets”; record it as a review decision. A view reports availability by joining the payload table rather than storing a mutable availability flag in shared metadata. The files have no external cache-path dependency.
+`Ahata.sqlite` and `AhataMedia.sqlite` embed every available source BLOB, consisting currently of original generated assets. With no downloads, both still work. `AhataLite.sqlite` retains exactly the integrated metadata and domain rows but has an empty `media_blob` table, including no thumbnails or other small BLOB payloads. This is a stricter, simpler interpretation of “without large binary assets”; record it as a review decision. A view reports availability by joining the payload table rather than storing a mutable availability flag in shared metadata. The files have no external cache-path dependency.
+
+## Phase 4 implementation
+
+Health uses 18 typed domain tables and an original versioned clinical catalogue, with Core-only relational dependencies. See `health-schema.md` and `phase4.md` for bounded scenario rules, source format compatibility and four-distribution commands. All clinical records are synthetic; consistency checks do not constitute clinical validation.
+
+## Phase 5 implementation
+
+See `phase5.md` for the three explicit bridge tables, six-file projection registry, immutable staged build sets and set-manifest validation. The integrated and Lite files share all domain rows except payloads. Existing module schemas and source formats are preserved. General educational report attachments reuse original documents; report-specific PDF rendering is future scope.
+
+## Phase 6 implementation
+
+Native DDL lives under `schema/{postgresql,mysql,mariadb}/`, with optional drivers and new-namespace builders consuming the existing canonical source. Native loading does not open SQLite. The schema-authoring tool and cross-engine conformance use SQLite as the independent reference. `meta_backend` records dialect/adapter/runtime/catalogue identities separately from the unchanged source. See `phase6.md` for representation limits, DDL transaction differences and conformance commands.

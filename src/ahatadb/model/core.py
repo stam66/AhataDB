@@ -143,7 +143,7 @@ class TableSpec:
             columns.append(
                 {
                     "name": field.name,
-                    "type": {int: "integer", str: "text", float: "real"}[base],
+                    "type": {int: "integer", str: "text", float: "real", bytes: "blob"}[base],
                     "nullable": type(None) in types,
                 }
             )

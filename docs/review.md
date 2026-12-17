@@ -26,3 +26,23 @@ The original review package contained project documentation, `AGENTS.md`, standa
 ## Recorded review outcome
 
 The owner approved the proposed architecture and authorised Phase 1: infrastructure, Core schema, generator and tests. The repository location is `~/Developer/AhataDB`; the intended future GitHub repository is `stam66/AhataDB` (not yet created). Asset acquisition, GitHub repository creation and publication remain on hold.
+
+## Phase 2 authorisation
+
+The owner reported that the remote was configured and pushed to `stam66/AhataDB`, and authorised Phase 2: Retail schema, generator, tests and `AhataRetail.sqlite`. Asset acquisition remains on hold. No additional push is requested.
+
+## Phase 3 authorisation
+
+The owner authorised the Media schema, generator, tests and `AhataMedia.sqlite`, using original synthetic assets. Existing uncommitted Phase 2 work is retained. External asset acquisition and new publication remain on hold.
+
+## Phase 4 authorisation
+
+The owner authorised the Health schema, generator, tests and `AhataHealth.sqlite`, using clinically coherent synthetic records. Existing local Phase 2–3 changes are retained. Health remains dependent only on Core. The initial scenarios are bounded adult preventive care, established hypertension, established type 2 diabetes and uncomplicated ankle sprain with review. Original local clinical codes avoid redistributing restricted terminologies. Internal consistency tests do not constitute independent clinical validation. External asset acquisition and publication remain on hold.
+
+## Phase 5 authorisation
+
+The owner authorised `Ahata.sqlite`, `AhataLite.sqlite`, integration bridges, tests and generation of all six distributions from one source. Local Phase 2–4 work is preserved. Optional bridges link product illustrations, non-identifying synthetic patient placeholders and general educational documents attached to reports. Educational attachments retain their original general-purpose content; clinical report text remains in Health. Lite retains every integrated relational row and bridge and excludes all BLOB payload rows. Six-file builds are staged and validated before exposing a completed directory; its manifest binds filenames, sizes, hashes and shared source identity. External acquisition and publication remain on hold; this is local development, not a v1.0 release.
+
+## Phase 6 authorisation
+
+The owner authorised PostgreSQL and MySQL/MariaDB support, including native schemas, generation from the same canonical source and conformance tests. Existing local work and SQLite distributions remain intact. Native builds target fresh namespaces only, with no replacement of existing databases/schemas. PostgreSQL uses transactional DDL; MySQL/MariaDB use new isolated databases, transactional InnoDB data loading and cleanup of only namespaces created by that build. Native metadata records adapter/schema identities separately from the unchanged source identity. Private local test instances do not modify existing database services. Asset acquisition and publication remain on hold; no commit, push or public release is authorised.
