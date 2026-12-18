@@ -2,6 +2,8 @@
 
 ## Current stage and authority
 
+The owner has authorised v1.0 release preparation: review all modules, fix remaining issues, update documentation and generate release packages. Proceed locally with those actions. This does not authorise publishing, tagging/pushing, or external asset acquisition. Follow `docs/release.md` and preserve existing development artifacts. The package version is 1.0.0; logical schema/source revisions remain independent.
+
 The owner approved the architecture on 17 December 2026 and authorised Phases 1–6, including PostgreSQL and MySQL/MariaDB schemas, builds from the same source and conformance tests. The owner has configured and pushed `stam66/AhataDB`; work remains local unless another push is explicitly requested. Asset acquisition remains on hold. Read `README.md`, `docs/review.md`, `docs/architecture.md`, `docs/core-schema.md` and `docs/testing.md` before changing the design or implementing features.
 
 - Architecture approval is recorded in `docs/review.md`. Proceed with Phase 6 implementation within that approved design; do not ask for that approval again.

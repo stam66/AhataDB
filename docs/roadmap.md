@@ -25,3 +25,7 @@ Health follows documented synthetic scenario templates. Names, addresses and nat
 Before any public release, assemble the exact reviewed build, tests, SQL examples, source snapshot identity, dependency lock, licence files, asset manifest, redistributable provenance evidence and distribution checksums. Clearly mark all personal/clinical content as synthetic in documentation and build metadata. Decide migration compatibility and support policy before naming a release v1.0. Preparing these materials is distinct from publishing them.
 
 Phase 6 native PostgreSQL/MySQL/MariaDB implementation and local conformance are complete. Additional version/engine coverage, performance/streaming work and a public release remain separate future work. Publication and acquisition stay on hold.
+
+## v1.0 preparation
+
+The owner authorised local v1.0 review and packaging. The implementation baseline includes all modules and native engines. `release.md` records the exact artifacts and executed checks; `compatibility.md` defines the first stable interface and rebuild policy. External discovery/acquisition, medium performance qualification, additional engine/version coverage, report-specific PDF rendering and publication remain outside this release preparation.

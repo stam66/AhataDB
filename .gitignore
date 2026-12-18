@@ -25,6 +25,7 @@ coverage.xml
 *.db-*
 /databases/
 /exports/
+/releases/
 /work/
 /assets/cache/
 /assets/images/

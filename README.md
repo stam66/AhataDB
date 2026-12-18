@@ -1,17 +1,20 @@
-# AhataDB
+# AhataDB 1.0
 
 A freely redistributable example database built around **Ahata Group**, an entirely fictional multinational organisation. For software development, testing, demonstrations and education.
 
 **All six distributions are implemented.** Core provides people, organisations, employees, addresses, contacts, countries, currencies, locations and hierarchies. Retail adds products, customers/suppliers, orders, shipments, invoices/payments, inventory, discounts, returns, credit notes and refunds. Media adds original PNG/SVG, audio/video/PDF fixtures, optional BLOB storage, collections, tags and provenance. Health adds synthetic patients/clinicians, visits, diagnoses/procedures, medication orders/administrations, labs, measurements and factual reports. Integration adds explicit product, patient-placeholder and educational-document bridges; Lite retains all relational data with zero BLOB payload rows.
 
-Local repository: `~/Developer/AhataDB`. The owner configured and pushed `stam66/AhataDB` after Phase 1. Phase 2–6 changes remain local unless another push is requested. **Asset acquisition remains on hold.**
+Version **1.0.0** is prepared for release. [Release packages and verification](docs/release.md), [compatibility policy](docs/compatibility.md), [changelog](CHANGELOG.md) and [dependency notices](THIRD_PARTY_NOTICES.md) describe this baseline. Publication and external asset acquisition remain on hold.
+
+## Use the release databases
+
+The SQLite release ZIP contains all six ready-to-query files, a build manifest, licence and original-asset provenance. Extract it, open `Ahata.sqlite` in any compatible SQLite tool and run the examples in `docs/`. Enable foreign keys on every connection (`PRAGMA foreign_keys = ON`). The source-data ZIP preserves the exact canonical source; the native ZIP includes that same source with dialects and connection/build instructions. No credentials or native server binaries are bundled. See [release instructions](docs/release.md).
 
 ## Quick start
 
 Python 3.12+ and SQLite 3.37+ with foreign-key and JSON-function support are required. Python's SQLite runtime may differ from the `sqlite3` command-line tool. All generation and database validation run offline; installing dependencies requires a package index or a prepared local wheelhouse.
 
 ```sh
-cd ~/Developer/AhataDB
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --require-hashes -r requirements/dev.txt
@@ -32,7 +35,7 @@ ahatadb validate databases/AhataCore.sqlite
 ahatadb validate databases/AhataRetail.sqlite
 ```
 
-Snapshots are immutable directories containing typed JSONL tables and a hashed manifest. Each source feeds its applicable projections, and a complete integration source feeds all six files, preserving identical shared rows and one dataset ID. The full source manifest is stored in each file; Core stores only Core table data. Additional engines will reuse this mechanism. The loader verifies hashes, schema, row ordering, counts and semantic consistency. Existing snapshot directories are never overwritten.
+Snapshots are immutable directories containing typed JSONL tables and a hashed manifest. Each source feeds its applicable projections, and a complete integration source feeds all six files, preserving identical shared rows and one dataset ID. The full source manifest is stored in each file; Core stores only Core table data. PostgreSQL, MySQL and MariaDB use the same mechanism. The loader verifies hashes, schema, row ordering, counts and semantic consistency. Existing snapshot directories are never overwritten.
 
 Profiles `tiny`, `small` and `medium` contain 40, 2,000 and 20,000 people respectively. Counts, supported Faker locales/weights, seed and simulated date are explicit in [`config/`](config/tiny.toml). Use `--config path/to/profile.toml` for a custom profile, or override counts with `--people`, `--organisations`, `--employees`, `--departments` and `--locations`. For example:
 
@@ -40,11 +43,11 @@ Profiles `tiny`, `small` and `medium` contain 40, 2,000 and 20,000 people respec
 ahatadb build --profile tiny --seed 42 --as-of-date 2025-06-30 --people 100 --employees 50 --output databases/Custom.sqlite
 ```
 
-At least one organisation is required, with at least one department and location per organisation. Employees cannot exceed people in the initial generator. Entity counts must be below one billion to fit the versioned ID allocation scheme. Impossible configurations fail before rows are generated. Phase 1 assembles snapshots in memory; large-scale streaming generation is future work.
+At least one organisation is required, with at least one department and location per organisation. Employees cannot exceed people in the initial generator. Entity counts must be below one billion to fit the versioned ID allocation scheme. Impossible configurations fail before rows are generated. Generation assembles snapshots in memory; large-scale streaming generation is future work.
 
 Retail profiles in `config/retail-{tiny,small,medium}.toml` contain 50, 5,000 and 100,000 orders, and 30, 500 and 5,000 products. Use `--retail-config` for a separate custom Retail TOML file, or `--customers`, `--suppliers`, `--categories`, `--products`, `--warehouses`, and `--orders` to override counts. Warehouses cannot exceed Core locations, and customer/supplier roles cannot exceed available Core parties excluding the group root. Orders require customers, products and warehouses; products require suppliers, categories and warehouses.
 
-AhataDB **0.6.0.dev0** retains Core schema **0.2.0**, Retail schema **0.1.0** and Core/Retail/Health snapshot format **2** when Media is absent. Health and Media schemas are **0.1.0**, with snapshot format **3** for content-addressed binary references. SQLite format remains **2**. Existing Phase 2–4 sources/databases remain supported. Existing Phase 1 format-1 source snapshots and databases must be regenerated with this version; they are not modified or migrated in place. The 0.1 source/validator remains available in Git history. Standard Core domain rows are unchanged for the same seed/profile. This is a development format change, not a released upgrade guarantee.
+AhataDB **1.0.0** uses Core schema **0.2.0** and Retail, Media, Health and integration schemas **0.1.0**. Source format is **2** without Media and **3** with Media; SQLite format remains **2**. Compatible Phase 2–6 sources/databases remain supported. Format-1 Core development data must be regenerated. Package, module and source versions are independent; see the [compatibility policy](docs/compatibility.md) for the stable baseline and rebuild path.
 
 Reproducibility means identical logical records for the same effective configuration, source code, authored fixtures and pinned runtime/dependencies. Faker is pinned to a patch version. Build metadata records code/resource hashes, the runtime, dataset identity and per-table logical digests. SQLite file bytes are not promised identical across runtime versions.
 
@@ -74,8 +77,8 @@ Health profiles specify 12/500/5,000 patients and 24/1,000/10,000 encounters. Co
 
 ```sh
 ahatadb snapshot --module all --profile small --output exports/integrated-small
-ahatadb build-set --from-snapshot exports/integrated-small --output databases/phase5-small
-ahatadb validate-set databases/phase5-small
+ahatadb build-set --from-snapshot exports/integrated-small --output databases/six-small
+ahatadb validate-set databases/six-small
 ```
 
 The new directory contains `Ahata.sqlite`, `AhataCore.sqlite`, `AhataRetail.sqlite`, `AhataHealth.sqlite`, `AhataMedia.sqlite` and `AhataLite.sqlite`, plus a hash/identity manifest, MIT licence and original-asset provenance. Files are staged and checked before the completed directory appears; existing directories are never overwritten. All six use one source, with identical shared rows and keys. Lite has an empty `media_blob` table, including no thumbnails, while retaining all integrated relational rows and bridges.
@@ -87,7 +90,7 @@ Use `build --module all` or `build --module lite` for individual files. Integrat
 Native schemas and builders support PostgreSQL 17+, MySQL 8.4+ and MariaDB 11.8+, with conformance exercised on 17.12, 8.4.8 and 11.8.10. Install the optional hash-locked drivers from `requirements/servers.txt`, supply connection settings through `AHATADB_POSTGRES_DSN`, `AHATADB_MYSQL_JSON` or `AHATADB_MARIADB_JSON`, then build from the same source:
 
 ```sh
-ahatadb build-server-set --engine postgresql --from-snapshot exports/integrated-small-final --prefix ahata_demo
+ahatadb build-server-set --engine postgresql --from-snapshot exports/integrated-small --prefix ahata_demo
 ahatadb validate-server --engine postgresql --namespace ahata_demo_all
 ```
 
@@ -111,7 +114,7 @@ ruff format --check .
 pytest -q
 python -m build --no-isolation
 python -m pip download --require-hashes --only-binary=:all: -r requirements/media.txt --dest work/wheelhouse
-python scripts/smoke_wheel.py dist/ahatadb-0.6.0.dev0-py3-none-any.whl --wheelhouse work/wheelhouse
+python scripts/smoke_wheel.py dist/ahatadb-1.0.0-py3-none-any.whl --wheelhouse work/wheelhouse
 ```
 
 Tests block network calls in-process; fresh-process reproducibility and wheel smoke checks install explicit socket guards. The wheel smoke test checks base-only Core and Health first, then installs hash-verified Media dependencies and builds all six projections and a staged build set, a metadata-only file and an asset export outside the checkout. SQL/profile/reference/lock resources are mapped into the installed package with setuptools, keeping a single canonical copy in the repository. The GitHub Actions workflow covers all modules and six-distribution builds. These local workflow changes have not been run on GitHub.
@@ -126,13 +129,13 @@ See [Phase 6 and native engines](docs/phase6.md), [Phase 5 and six-file builds](
 | [Architecture](docs/architecture.md) | Repository, modules, source snapshots and distributions |
 | [Naming conventions](docs/naming.md) | SQL names and representations |
 | [Core relational schema](docs/core-schema.md) | Thirteen domain tables, keys and enforcement boundaries |
-| [Roadmap](docs/roadmap.md) | Core → Retail → Media → Health → integrated v1.0; additional engines later |
+| [Roadmap](docs/roadmap.md) | Implemented modules, native engines and remaining scope |
 | [Asset pipeline design](docs/assets.md) | Future optional CC0 verification and manual approval |
 | [Licensing and synthetic data](docs/licensing.md) | MIT scope, CC0 and fictional-record policy |
 | [Environment](docs/environment.md) | Initial local inspection |
 | [References](docs/references.md) | Primary technical sources |
 
-The implemented distributions are `Ahata.sqlite` (all modules and bridges), `AhataCore.sqlite` (implemented), `AhataRetail.sqlite` (implemented), `AhataHealth.sqlite` (implemented), `AhataMedia.sqlite` (implemented) and `AhataLite.sqlite`. All six preserve common rows/IDs from the same snapshot. Lite retains all integrated relational data and metadata with no BLOB payloads. Every distribution must work without downloaded assets.
+The implemented distributions are `Ahata.sqlite` (all modules and bridges), `AhataCore.sqlite`, `AhataRetail.sqlite`, `AhataHealth.sqlite`, `AhataMedia.sqlite` and `AhataLite.sqlite`. All six preserve common rows/IDs from the same snapshot. Lite retains all integrated relational data and metadata with no BLOB payloads. Every distribution must work without downloaded assets.
 
 ## Licence and data policy
 

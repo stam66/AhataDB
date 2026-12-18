@@ -85,6 +85,13 @@ UNIQUE_KEYS = {
 
 def config_from_json(text: str) -> CoreConfig:
     values = json.loads(text)
+    if (
+        not isinstance(values, dict)
+        or set(values) != set(CoreConfig.__dataclass_fields__)
+        or not isinstance(values["as_of_date"], str)
+        or not isinstance(values["locale_weights"], dict)
+    ):
+        raise ValidationError(["invalid source configuration structure"])
     values["as_of_date"] = date.fromisoformat(values["as_of_date"])
     values["locale_weights"] = tuple(sorted(values["locale_weights"].items()))
     config = CoreConfig(**values)

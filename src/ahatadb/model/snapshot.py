@@ -126,6 +126,29 @@ def write_snapshot(snapshot: Snapshot, destination: Path) -> None:
 def read_snapshot(directory: Path) -> Snapshot:
     directory = Path(directory)
     manifest = json.loads((directory / "manifest.json").read_text("utf-8"))
+    if isinstance(manifest, dict) and manifest.get("snapshot_version") == 1:
+        raise ValueError("unsupported legacy snapshot/schema version; regenerate with AhataDB 1.0")
+    if (
+        not isinstance(manifest, dict)
+        or set(manifest)
+        != {
+            "snapshot_version",
+            "core_schema_version",
+            "modules",
+            "config_json",
+            "identities",
+            "tables",
+            "dataset_id",
+        }
+        or type(manifest["snapshot_version"]) is not int
+        or not isinstance(manifest["modules"], dict)
+        or any(not isinstance(info, dict) for info in manifest["modules"].values())
+        or not isinstance(manifest["identities"], dict)
+        or not isinstance(manifest["config_json"], str)
+        or not isinstance(manifest["tables"], list)
+        or not isinstance(manifest["dataset_id"], str)
+    ):
+        raise ValueError("invalid snapshot manifest structure")
     if (
         manifest.get("snapshot_version") not in (2, 3)
         or manifest.get("core_schema_version") != "0.2.0"

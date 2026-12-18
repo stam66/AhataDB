@@ -49,3 +49,7 @@ Initial CI should test supported Python versions, Linux and macOS, and runtime c
 ## Native engine conformance
 
 Phase 6 adds checked-in native DDL drift checks and opt-in local-server tests. All six projections are compared with SQLite, including source IDs, typed rows, public view columns/results, Unicode/binary collations, 64-bit IDs, partial uniqueness, FK/CHECK/trigger negatives, BLOB integrity, Lite exclusion, schema body changes and failed new-namespace cleanup. Live tests reject external endpoints and use randomly named disposable namespaces. Default tests do not connect to native servers. See `phase6.md` and `phase6-validation.md`; container CI is configured separately and has not been run remotely.
+
+## v1.0 release gate
+
+Run the offline suite on Python 3.12 and 3.13, native-schema drift/format checks, native live conformance on all three families, installed-wheel SQLite/native smoke checks and the minimum SQLite CLI replay. Review module validators and execute every SQL example on the release set. Generate the small source once; compare a second independent generation logically, then compare all six projections across engines. Release regression tests cover malformed manifest/configuration shapes and package checksum/inventory, path, source identity and destination-preservation failures. `scripts/prepare_release.py` assembles checked artifacts without publishing. Record actual outcomes, dependency audit, source ID and remaining scope in the release verification JSON; see `release.md`.

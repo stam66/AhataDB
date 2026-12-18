@@ -28,6 +28,13 @@ def validate_build_set(directory: Path):
     ):
         raise ValidationError(["invalid build-set identity/manifest"])
     source = manifest["source_manifest"]
+    if (
+        not isinstance(source, dict)
+        or not isinstance(source.get("modules"), dict)
+        or not isinstance(source.get("tables"), list)
+        or any(not isinstance(entry, dict) for entry in source["tables"])
+    ):
+        raise ValidationError(["invalid build-set source manifest"])
     if set(source["modules"]) != set(MODULE_ORDER):
         raise ValidationError(["six-file set requires all source modules and bridges"])
     specs = table_specs(canonical_json(source["modules"]))

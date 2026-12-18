@@ -5,3 +5,6 @@ recursive-include scripts *.py
 recursive-include tests *.py
 include assets/provenance.json
 include config/servers.compose.yml
+include CHANGELOG.md THIRD_PARTY_NOTICES.md
+recursive-include notices *.txt *.json
+recursive-include .github/workflows *.yml

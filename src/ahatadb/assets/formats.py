@@ -288,14 +288,15 @@ def _probe(data: bytes, mime_type: str) -> dict:
     """Validate our bounded fixture formats and return their physical metadata."""
     if mime_type in {"image/png", "image/jpeg"}:
         Image, _ = pillow()
-        with Image.open(io.BytesIO(data)) as image:
+        image_format = {"image/png": "PNG", "image/jpeg": "JPEG"}[mime_type]
+        with Image.open(io.BytesIO(data), formats=[image_format]) as image:
             if image.format != {"image/png": "PNG", "image/jpeg": "JPEG"}[mime_type]:
                 raise ValueError("image MIME mismatch")
             dimensions = {"width_px": image.width, "height_px": image.height}
             if not 1 <= image.width <= 4096 or not 1 <= image.height <= 4096:
                 raise ValueError("image dimensions outside fixture bounds")
             image.verify()
-        with Image.open(io.BytesIO(data)) as image:
+        with Image.open(io.BytesIO(data), formats=[image_format]) as image:
             image.load()
         return dimensions
     if mime_type == "image/svg+xml":

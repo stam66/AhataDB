@@ -4,7 +4,7 @@ Status: approved 17 December 2026. All four modules, integration bridges and six
 
 ## Repository structure
 
-Retain the supplied project layout with a Python package for reusable code. The following is the **target structure**, not a list of implemented files. Root-level `generators/` becomes `src/ahatadb/generators/` to avoid ambiguous imports and to support packaging. SQLite DDL retains the requested `schema/core.sql` style; other engines get explicit dialect directories later.
+Retain the supplied project layout with a Python package for reusable code. The following shows the architecture layout; migrations, acquisition directories and subdivided test directories remain future scope. Root-level `generators/` becomes `src/ahatadb/generators/` to avoid ambiguous imports and to support packaging. SQLite DDL retains the requested `schema/core.sql` style; native engines have explicit dialect directories.
 
 ```text
 AhataDB/
@@ -22,8 +22,9 @@ AhataDB/
 │   ├── media.sql
 │   ├── integration/             # retail_media.sql and health_media.sql
 │   ├── migrations/              # immutable versioned changes by module
-│   ├── postgresql/              # future dialect, same logical model
-│   └── mysql/                   # future MySQL/MariaDB dialects
+│   ├── postgresql/              # PostgreSQL, same logical model
+│   ├── mysql/                   # MySQL dialect
+│   └── mariadb/                 # MariaDB dialect
 ├── src/ahatadb/
 │   ├── cli.py
 │   ├── config.py
@@ -34,7 +35,7 @@ AhataDB/
 │   │   ├── media.py
 │   │   └── health.py
 │   ├── build/                   # snapshot, distribution projection, validation
-│   ├── backends/                # sqlite first; later postgresql and mysql
+│   ├── backends/                # SQLite and native sessions
 │   └── assets/                  # separate acquisition and processing commands
 ├── assets/
 │   ├── images/                 # ignored acquisition/derivative outputs
@@ -119,7 +120,7 @@ Use a fixed root seed and derive independent streams using a versioned SHA-256 e
 
 The reproducibility contract is identical logical rows for the same configuration, simulated date, generator version, reference fixtures, approved asset manifest and pinned runtime/dependencies. [Faker warns that even patch updates may change generated output](https://faker.readthedocs.io/en/master/#seeding-the-generator), so seed alone is insufficient. SQLite file bytes and image compression output are not promised identical across runtime/library versions. Record logical digests and physical file hashes separately.
 
-Proposed size profiles below are illustrative targets, not generated data or performance claims. Counts such as orders mean exact top-level counts; dependent item counts use documented bounded rules.
+Bundled size profiles below configure generation; medium is not performance-qualified. Counts such as orders mean exact top-level counts; dependent item counts use documented bounded rules.
 
 | Entity | tiny/CI | small/demo | medium |
 | --- | ---: | ---: | ---: |
@@ -129,8 +130,8 @@ Proposed size profiles below are illustrative targets, not generated data or per
 | Retail customers | 20 | 1,000 | 10,000 |
 | Products | 30 | 500 | 5,000 |
 | Orders | 50 | 5,000 | 100,000 |
-| Patients | 15 | 500 | 5,000 |
-| Encounters | 30 | 2,000 | 30,000 |
+| Patients | 12 | 500 | 5,000 |
+| Encounters | 24 | 1,000 | 10,000 |
 | Original placeholder assets | 8 | 20 | 50 |
 | Downloaded assets | 0 | 0 | 0 |
 
@@ -161,3 +162,7 @@ See `phase5.md` for the three explicit bridge tables, six-file projection regist
 ## Phase 6 implementation
 
 Native DDL lives under `schema/{postgresql,mysql,mariadb}/`, with optional drivers and new-namespace builders consuming the existing canonical source. Native loading does not open SQLite. The schema-authoring tool and cross-engine conformance use SQLite as the independent reference. `meta_backend` records dialect/adapter/runtime/catalogue identities separately from the unchanged source. See `phase6.md` for representation limits, DDL transaction differences and conformance commands.
+
+## Stable release baseline
+
+Version 1.0.0 retains the implemented logical formats. See `compatibility.md` for support/rebuild policy and `release.md` for reviewed packages and verification. Release preparation is local; publication remains separately authorised.

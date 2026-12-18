@@ -4,22 +4,38 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ahatadb"
-version = "0.6.0.dev0"
+version = "1.0.0"
 description = "Reproducible synthetic example databases for development and education"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "notices/*.txt", "notices/dependencies.json"]
 authors = [{name = "Stamatis Kapetanakis"}]
+keywords = ["database", "synthetic-data", "sqlite", "postgresql", "mysql", "education"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Education",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Database",
+]
 dependencies = ["Faker==40.69.0"]
 
+[project.urls]
+Repository = "https://github.com/stam66/AhataDB"
+Issues = "https://github.com/stam66/AhataDB/issues"
+
 [project.optional-dependencies]
-media = ["Pillow==12.2.0"]
+media = ["Pillow==13.0.0"]
 postgresql = ["psycopg[binary]==3.3.10"]
 mysql = ["PyMySQL[rsa]==1.2.4"]
 servers = ["psycopg[binary]==3.3.10", "PyMySQL[rsa]==1.2.4"]
 dev = [
-  "Pillow==12.2.0",
+  "Pillow==13.0.0",
   "build==1.6.1",
   "hypothesis==6.177.1",
   "pip-tools==7.7.0",

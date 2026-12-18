@@ -46,3 +46,7 @@ The owner authorised `Ahata.sqlite`, `AhataLite.sqlite`, integration bridges, te
 ## Phase 6 authorisation
 
 The owner authorised PostgreSQL and MySQL/MariaDB support, including native schemas, generation from the same canonical source and conformance tests. Existing local work and SQLite distributions remain intact. Native builds target fresh namespaces only, with no replacement of existing databases/schemas. PostgreSQL uses transactional DDL; MySQL/MariaDB use new isolated databases, transactional InnoDB data loading and cleanup of only namespaces created by that build. Native metadata records adapter/schema identities separately from the unchanged source identity. Private local test instances do not modify existing database services. Asset acquisition and publication remain on hold; no commit, push or public release is authorised.
+
+## v1.0 release preparation authorisation
+
+The owner authorised review of all modules, fixes, updated documentation and local release packages. This includes updating a vulnerable optional dependency and recording the resulting source/encoder identities. Publication, pushes/tags and external asset acquisition remain on hold. Stable compatibility and support decisions are documented in `compatibility.md`; no in-place migration or clinical validation is claimed.

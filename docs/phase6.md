@@ -1,5 +1,7 @@
 # Phase 6 — PostgreSQL and MySQL/MariaDB
 
+This records the development delivery of 0.6.0.dev0. For the current stable baseline, package names and exact release source, use [v1.0 release instructions](release.md) and [compatibility policy](compatibility.md).
+
 Authorised by the owner on 17 December 2026. Package **0.6.0.dev0** adds native schemas, optional Python drivers, fresh-namespace builders, source/digest validation and live conformance tests for all six projections. Native dialect version is **0.1.0**. Asset acquisition, commits/pushes and publication remain on hold.
 
 ## Supported engines and setup
