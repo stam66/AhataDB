@@ -26,7 +26,7 @@ jobs:
       - run: >-
           python -m pip download --require-hashes --only-binary=:all:
           -r requirements/media.txt --dest work/wheelhouse
-      - run: python scripts/smoke_wheel.py dist/ahatadb-1.0.0-py3-none-any.whl --wheelhouse work/wheelhouse
+      - run: python scripts/smoke_wheel.py dist/ahatadb-1.0.1-py3-none-any.whl --wheelhouse work/wheelhouse
       - run: ahatadb snapshot --module all --profile small --output exports/integrated-small
       - run: ahatadb build-set --from-snapshot exports/integrated-small --output databases/six-small
       - run: ahatadb validate-set databases/six-small

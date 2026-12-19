@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Retail: yen prices were 5–150 yen, the same numeric range as pounds or euros. Prices are now multiplied per currency (`price_multipliers` in `reference/retail.json`, JPY × 100). This changes generated JPY prices and every amount derived from them; all other rows are unchanged. The Retail fixture hash, table digests, dataset ID and release databases therefore differ from 1.0.0. Schemas and formats are unchanged.
+- Docs: `docs/environment.md` and `AGENTS.md` rewritten as project documentation.
+
 ## 1.0.0
 
 First stable AhataDB package and example dataset baseline.

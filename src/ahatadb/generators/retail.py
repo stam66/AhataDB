@@ -76,6 +76,7 @@ def generate_retail(core: Snapshot, config: RetailConfig) -> Snapshot:
     price_rng = _rng(core_config.seed, "prices")
     currencies = tables["core_currency"]
     prices = {}
+    price_multipliers = fixture.get("price_multipliers", {})
     for i in range(config.products):
         pid = i + 1
         add(
@@ -97,6 +98,7 @@ def generate_retail(core: Snapshot, config: RetailConfig) -> Snapshot:
         for currency in currencies:
             scale = 10 ** currency["minor_unit_digits"]
             price = price_rng.randint(5, 150) * scale + price_rng.randrange(scale)
+            price *= price_multipliers.get(currency["currency_code"], 1)
             prices[pid, currency["currency_code"]] = price
             add(m.ProductPrice(pid, currency["currency_code"], price))
     for i, location in enumerate(tables["core_location"][: config.warehouses], 1):

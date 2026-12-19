@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ahatadb"
-version = "1.0.0"
+version = "1.0.1"
 description = "Reproducible synthetic example databases for development and education"
 readme = "README.md"
 requires-python = ">=3.12"

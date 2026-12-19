@@ -1,16 +1,16 @@
-# AhataDB 1.0.0 release preparation
+# AhataDB 1.0.1 release
 
-The owner authorised the **[v1.0.0 GitHub release and downloadable assets](https://github.com/stam66/AhataDB/releases/tag/v1.0.0)** after local release preparation. This includes the release tag, uploads and necessary CI/documentation pushes. Repository visibility is unchanged. Package-index publication and external asset acquisition remain on hold. The standard MIT licence names Stamatis Kapetanakis. Preparation reports record their pre-publication state; GitHub release metadata records publication.
+Release **[v1.0.1](https://github.com/stam66/AhataDB/releases/tag/v1.0.1)** provides the downloadable packages below. It replaces 1.0.0, whose yen prices were implausibly low; see the [changelog](../CHANGELOG.md). Package-index publication and external asset acquisition remain on hold. The standard MIT licence names Stamatis Kapetanakis.
 
 ## Packages
 
 | Artifact | Contents |
 | --- | --- |
-| `AhataDB-1.0.0-sqlite.zip` | All six small SQLite files under `databases/`, build-set manifest, source identity, licence, provenance, docs, examples and verification |
-| `AhataDB-1.0.0-source-data.zip` | Immutable canonical source under `source/`, including original synthetic BLOBs, licence and provenance; same dataset as the SQLite/native projections |
-| `AhataDB-1.0.0-native.zip` | Same canonical source, all dialect schemas, installable wheel, dependency locks, empty environment-variable template, optional disposable Compose lab and verification |
-| `ahatadb-1.0.0-py3-none-any.whl` | Python package, CLI, profiles, authored lookups, SQL/lock resources, MIT licence and dependency notices |
-| `ahatadb-1.0.0.tar.gz` | Complete source distribution, including generators, schemas, scripts, tests, documentation and notices |
+| `AhataDB-1.0.1-sqlite.zip` | All six small SQLite files under `databases/`, build-set manifest, source identity, licence, provenance, docs, examples and verification |
+| `AhataDB-1.0.1-source-data.zip` | Immutable canonical source under `source/`, including original synthetic BLOBs, licence and provenance; same dataset as the SQLite/native projections |
+| `AhataDB-1.0.1-native.zip` | Same canonical source, all dialect schemas, installable wheel, dependency locks, empty environment-variable template, optional disposable Compose lab and verification |
+| `ahatadb-1.0.1-py3-none-any.whl` | Python package, CLI, profiles, authored lookups, SQL/lock resources, MIT licence and dependency notices |
+| `ahatadb-1.0.1.tar.gz` | Complete source distribution, including generators, schemas, scripts, tests, documentation and notices |
 | `release-manifest.json` | Exact source manifest/ID, SQLite identities, artifact lengths/hashes and verification record |
 | `SHA256SUMS` | SHA-256 inventory of the completed release directory; every ZIP also contains its own full checksum inventory |
 
@@ -43,7 +43,7 @@ python -m venv .venv
 . .venv/bin/activate
 python -m pip install --require-hashes -r requirements/media.txt
 python -m pip install --require-hashes -r requirements/servers.txt
-python -m pip install --no-deps packages/ahatadb-1.0.0-py3-none-any.whl
+python -m pip install --no-deps packages/ahatadb-1.0.1-py3-none-any.whl
 ahatadb build-set --from-snapshot source --output sqlite-rebuilt
 ahatadb validate-set sqlite-rebuilt
 ```
@@ -69,21 +69,21 @@ ruff check .
 ruff format --check .
 pytest -q
 python -m build --no-isolation
-ahatadb snapshot --module all --profile small --output exports/v1.0.0-source
-ahatadb build-set --from-snapshot exports/v1.0.0-source --output databases/v1.0.0
-ahatadb validate-set databases/v1.0.0
+ahatadb snapshot --module all --profile small --output exports/v1.0.1-source
+ahatadb build-set --from-snapshot exports/v1.0.1-source --output databases/v1.0.1
+ahatadb validate-set databases/v1.0.1
 ```
 
 Run both supported Python suites, the installed-wheel checks and the minimum SQLite CLI replay. Explicitly opt in to local native conformance with `AHATADB_TEST_SERVERS=1`. Run `scripts/check_server_conformance.py` for each engine against this exact source and SQLite set, saving three reports. Review the resulting data and dependency audit, record actual results in a verification JSON with this dataset ID and `valid: true`, then assemble into a new release directory:
 
 ```sh
 python scripts/prepare_release.py \
-  --snapshot exports/v1.0.0-source --sqlite-set databases/v1.0.0 \
-  --wheel dist/ahatadb-1.0.0-py3-none-any.whl --sdist dist/ahatadb-1.0.0.tar.gz \
-  --native-report exports/v1.0.0-postgresql-conformance.json \
-  --native-report exports/v1.0.0-mysql-conformance.json \
-  --native-report exports/v1.0.0-mariadb-conformance.json \
-  --verification exports/v1.0.0-verification.json --output releases/1.0.0
+  --snapshot exports/v1.0.1-source --sqlite-set databases/v1.0.1 \
+  --wheel dist/ahatadb-1.0.1-py3-none-any.whl --sdist dist/ahatadb-1.0.1.tar.gz \
+  --native-report exports/v1.0.1-postgresql-conformance.json \
+  --native-report exports/v1.0.1-mysql-conformance.json \
+  --native-report exports/v1.0.1-mariadb-conformance.json \
+  --verification exports/v1.0.1-verification.json --output releases/1.0.1
 ```
 
 The packager verifies source/current-code identity, all six SQLite files, the three native report identities, wheel resources/version and source-package freshness. It stages files, verifies ZIP inventories/CRCs/hashes and exposes a completed new directory. It rejects existing destinations and stale/mixed data. Use one packaging writer per destination. Checksums detect accidental changes and are not a signing or authenticity service.

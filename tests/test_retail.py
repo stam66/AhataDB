@@ -472,3 +472,13 @@ def test_invalid_manifest_object_is_a_validation_error(retail_db):
         )
     with pytest.raises(ValidationError, match="manifest object"):
         validate_database(retail_db)
+
+
+def test_prices_are_plausible_in_each_currency(retail_source):
+    rows = retail_source.row_maps()
+    digits = {r["currency_code"]: r["minor_unit_digits"] for r in rows["core_currency"]}
+    assert "JPY" in digits and digits["JPY"] == 0
+    for price in rows["retail_product_price"]:
+        major = price["unit_price_minor"] / 10 ** digits[price["currency_code"]]
+        low, high = (500, 15100) if price["currency_code"] == "JPY" else (5, 151)
+        assert low <= major < high

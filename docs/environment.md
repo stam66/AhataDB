@@ -1,28 +1,20 @@
-# Local development environment
+# Development environment
 
-Inspected 17 December 2026 in the supplied workspace. These observations apply to the `python3` interpreter on PATH, not every Python installation on the computer.
+AhataDB is developed and tested with the following. Exact dependency versions are pinned, with hashes, in [`requirements/`](../requirements/).
 
-| Component | Observation |
+| Component | Requirement |
 | --- | --- |
-| Workspace | Initially empty except for `work/` and `outputs/`; no existing repository or project files |
-| Inherited instructions | No `AGENTS.md` found in the checked ancestor directories from filesystem root to workspace |
-| Operating system | macOS 27.2.1, arm64, as reported by `platform.platform()` |
-| Python | 3.13.7, `/Library/Frameworks/Python.framework/Versions/3.13/bin/python3` |
-| Python SQLite runtime | 3.50.4 |
-| SQLite CLI | 3.45.1, `/Applications/ServBay/bin/sqlite3` |
-| Git | 2.54.0 (Apple Git-157), `/usr/bin/git`; workspace is not a Git worktree |
-| Pillow | 12.2.0 installed in inspected interpreter |
-| Faker | Not installed in inspected interpreter |
-| pytest, Ruff, build, httpx, jsonschema | Not installed in inspected interpreter |
-| uv | Not found on PATH |
-| pip3 | Available on PATH |
+| Python | 3.12 or later; CI tests 3.12 and 3.13 on Linux and macOS |
+| SQLite | 3.37 or later, for [STRICT tables](https://www.sqlite.org/stricttables.html), with foreign-key and JSON-function support |
+| Faker | Base dependency, pinned to a patch version because it determines generated names |
+| Pillow | Optional, for Media generation only |
+| psycopg, PyMySQL | Optional, for the PostgreSQL and MySQL/MariaDB builders only |
+| pytest, Hypothesis, Ruff, build | Development only |
 
-A disposable in-memory probe verified UTF-8 encoding, `PRAGMA foreign_keys = ON` read-back, JSON-function availability and STRICT-table creation. It did not implement or validate the AhataDB schema. No package was installed and no persistent database was created.
+Python's own SQLite runtime may differ from the `sqlite3` command-line tool on the same computer. Builds use Python's adapter and record its version in `meta_build`; check the version of any separate tool you query the files with.
 
-## Implications and proposed setup
+## Setup
 
-Both observed SQLite versions meet the proposed 3.37 minimum for [STRICT tables](https://www.sqlite.org/stricttables.html). Build using Python's SQLite adapter and record its version; a separate CLI binary may use another runtime. Inspect runtime capabilities at startup and fail clearly if requirements are unmet.
+Create an isolated `.venv` and install with `python -m pip install --require-hashes -r requirements/dev.txt`, then `python -m pip install --no-deps --no-build-isolation -e .`, as in the [README quick start](../README.md#quick-start). Installing dependencies needs a package index or a prepared local wheelhouse; generation, validation and the default tests run offline.
 
-After architecture approval, create an isolated `.venv` and a `pyproject.toml` with Python 3.12+ support, testing at least 3.12 and the observed 3.13 initially. Use `python -m pip` in that environment. Propose Faker as a base dependency; Pillow and an HTTP client as optional asset dependencies; pytest, Hypothesis, Ruff and a build tool as development dependencies. Choose and lock exact tested versions during Phase 1, including Faker patch versions and transitive dependencies. Do not reuse global Pillow as the release environment.
-
-Use a documented pip-compatible, hash-locked requirements workflow initially; uv may be adopted later if wanted. No package manager installation is required for this review. Network access to reference documentation was used; no asset search, candidate discovery or download was performed.
+Connection settings for the optional native builders, and the proposed asset client, are read from process environment variables only. [`.env.example`](../.env.example) lists their names with empty values; no `.env` file is loaded automatically.

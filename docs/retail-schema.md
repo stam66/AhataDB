@@ -27,7 +27,7 @@ flowchart LR
 | `retail_category` | Single-parent category tree; immutable IDs and insert/update cycle guards. |
 | `retail_product` | Unique SKU/code, original Unicode name/description, primary category, `each` unit and active flag. No stock or current price is duplicated here. |
 | `retail_product_supplier` | Many-to-many product sourcing, supplier SKU and at most one preferred supplier. Validation requires exactly one preferred supplier per product. |
-| `retail_product_price` | Explicit integer minor-unit price per product/currency. These are independent synthetic prices, not exchange rates. |
+| `retail_product_price` | Explicit integer minor-unit price per product/currency. These are independent synthetic prices, not exchange rates. Each is 5–150 major units, multiplied per currency by the fixture's `price_multipliers` (JPY × 100) so amounts are plausible in that currency. |
 | `retail_warehouse` | Unique warehouse code and Core location. A composite FK keeps the location in the operating organisation. |
 | `retail_discount` | Percentage promotion catalogue, basis-point rate and half-open validity interval. |
 | `retail_order` | Customer, selling organisation, matching warehouse, currency, customer-owned billing/shipping addresses, date, fulfilment status and component totals. |

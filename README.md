@@ -4,7 +4,7 @@ A freely redistributable example database built around **Ahata Group**, an entir
 
 **All six distributions are implemented.** Core provides people, organisations, employees, addresses, contacts, countries, currencies, locations and hierarchies. Retail adds products, customers/suppliers, orders, shipments, invoices/payments, inventory, discounts, returns, credit notes and refunds. Media adds original PNG/SVG, audio/video/PDF fixtures, optional BLOB storage, collections, tags and provenance. Health adds synthetic patients/clinicians, visits, diagnoses/procedures, medication orders/administrations, labs, measurements and factual reports. Integration adds explicit product, patient-placeholder and educational-document bridges; Lite retains all relational data with zero BLOB payload rows.
 
-Download **[AhataDB v1.0.0](https://github.com/stam66/AhataDB/releases/tag/v1.0.0)** for ready-to-query databases and source packages. [Release packages and verification](docs/release.md), [compatibility policy](docs/compatibility.md), [changelog](CHANGELOG.md) and [dependency notices](THIRD_PARTY_NOTICES.md) describe this baseline. External asset acquisition remains on hold.
+Download **[AhataDB v1.0.1](https://github.com/stam66/AhataDB/releases/tag/v1.0.1)** for ready-to-query databases and source packages. [Release packages and verification](docs/release.md), [compatibility policy](docs/compatibility.md), [changelog](CHANGELOG.md) and [dependency notices](THIRD_PARTY_NOTICES.md) describe this baseline. External asset acquisition remains on hold.
 
 ## Use the release databases
 
@@ -47,7 +47,7 @@ At least one organisation is required, with at least one department and location
 
 Retail profiles in `config/retail-{tiny,small,medium}.toml` contain 50, 5,000 and 100,000 orders, and 30, 500 and 5,000 products. Use `--retail-config` for a separate custom Retail TOML file, or `--customers`, `--suppliers`, `--categories`, `--products`, `--warehouses`, and `--orders` to override counts. Warehouses cannot exceed Core locations, and customer/supplier roles cannot exceed available Core parties excluding the group root. Orders require customers, products and warehouses; products require suppliers, categories and warehouses.
 
-AhataDB **1.0.0** uses Core schema **0.2.0** and Retail, Media, Health and integration schemas **0.1.0**. Source format is **2** without Media and **3** with Media; SQLite format remains **2**. Compatible Phase 2–6 sources/databases remain supported. Format-1 Core development data must be regenerated. Package, module and source versions are independent; see the [compatibility policy](docs/compatibility.md) for the stable baseline and rebuild path.
+AhataDB **1.0.1** uses Core schema **0.2.0** and Retail, Media, Health and integration schemas **0.1.0**. Source format is **2** without Media and **3** with Media; SQLite format remains **2**. Compatible Phase 2–6 sources/databases remain supported. Format-1 Core development data must be regenerated. Package, module and source versions are independent; see the [compatibility policy](docs/compatibility.md) for the stable baseline and rebuild path.
 
 Reproducibility means identical logical records for the same effective configuration, source code, authored fixtures and pinned runtime/dependencies. Faker is pinned to a patch version. Build metadata records code/resource hashes, the runtime, dataset identity and per-table logical digests. SQLite file bytes are not promised identical across runtime versions.
 
@@ -114,7 +114,7 @@ ruff format --check .
 pytest -q
 python -m build --no-isolation
 python -m pip download --require-hashes --only-binary=:all: -r requirements/media.txt --dest work/wheelhouse
-python scripts/smoke_wheel.py dist/ahatadb-1.0.0-py3-none-any.whl --wheelhouse work/wheelhouse
+python scripts/smoke_wheel.py dist/ahatadb-1.0.1-py3-none-any.whl --wheelhouse work/wheelhouse
 ```
 
 Tests block network calls in-process; fresh-process reproducibility and wheel smoke checks install explicit socket guards. The wheel smoke test checks base-only Core and Health first, then installs hash-verified Media dependencies and builds all six projections and a staged build set, a metadata-only file and an asset export outside the checkout. SQL/profile/reference/lock resources are mapped into the installed package with setuptools, keeping a single canonical copy in the repository. The GitHub Actions workflow covers all modules and six-distribution builds. These local workflow changes have not been run on GitHub.
@@ -132,7 +132,7 @@ See [Phase 6 and native engines](docs/phase6.md), [Phase 5 and six-file builds](
 | [Roadmap](docs/roadmap.md) | Implemented modules, native engines and remaining scope |
 | [Asset pipeline design](docs/assets.md) | Future optional CC0 verification and manual approval |
 | [Licensing and synthetic data](docs/licensing.md) | MIT scope, CC0 and fictional-record policy |
-| [Environment](docs/environment.md) | Initial local inspection |
+| [Environment](docs/environment.md) | Requirements and setup |
 | [References](docs/references.md) | Primary technical sources |
 
 The implemented distributions are `Ahata.sqlite` (all modules and bridges), `AhataCore.sqlite`, `AhataRetail.sqlite`, `AhataHealth.sqlite`, `AhataMedia.sqlite` and `AhataLite.sqlite`. All six preserve common rows/IDs from the same snapshot. Lite retains all integrated relational data and metadata with no BLOB payloads. Every distribution must work without downloaded assets.
