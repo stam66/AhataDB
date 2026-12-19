@@ -12,6 +12,10 @@ def resource_text(package: str, name: str) -> str:
     return files(f"ahatadb.{package}").joinpath(name).read_text(encoding="utf-8")
 
 
+def resource_bytes(package: str, name: str) -> bytes:
+    return files(f"ahatadb.{package}").joinpath(name).read_bytes()
+
+
 def sha256(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 

@@ -1,3 +1,7 @@
 assets = 8
 collections = 3
 tags = 5
+person_avatars = 0
+organisation_avatars = 4
+formal_portraits = 6
+casual_portraits = 6

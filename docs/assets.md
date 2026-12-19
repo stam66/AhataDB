@@ -1,6 +1,13 @@
 # Optional asset acquisition and provenance
 
-External pipeline status: design only. Original synthetic asset generation/export is implemented in Phase 3; see `media-schema.md`. No external candidates have been discovered, downloaded or approved. Bulk acquisition requires explicit owner authorisation. The database builder must not call the network.
+External pipeline status: steps 1 and 3 below have tooling; nothing external is in any dataset. `ahatadb discover-assets` searches Openverse for CC0 1.0 images and records candidates in a local ledger, and `ahatadb review-asset` records each reviewed state change. Fetching, processing and integrating approved content (steps 4–7), and the schema for external provenance, are not implemented: Media accepts only original MIT assets and the packaged AI-generated portraits described in `media-schema.md`. Original synthetic asset generation/export is described in `media-schema.md`. The database builder never calls the network.
+
+```sh
+ahatadb discover-assets --query "plant pot" --intended-use "Plant pot" --ledger assets/cache/openverse-ledger.json
+ahatadb review-asset --ledger assets/cache/openverse-ledger.json --id <openverse id> --state source_verified --actor <reviewer> --note "<where the CC0 declaration is>"
+```
+
+The search always sends `license=cc0` and `mature=false`, asks for photographs unless `--any-category` is given, and drops any result that is not CC0 1.0, is flagged sensitive or lacks an https landing page. It runs without credentials, within Openverse's anonymous limits; a rate-limit response with a long wait stops the run. The ledger lives under the ignored `assets/cache/` and is not distributed. A Python installation without a certificate bundle needs `SSL_CERT_FILE` set; certificate checks are never disabled.
 
 ## Separate workflow
 
@@ -53,6 +60,6 @@ Licence declaration evidence may be a small redistributable excerpt or an author
 
 ## Linkage and distribution policy
 
-Photographs of real identifiable individuals must never be associated with fictional personal or clinical records, including employees, customers, clinicians and patients. Restrict those links to original non-identifying placeholder graphics, such as geometric avatars. Real-person photographs, if ever retained as standalone CC0 Media examples, need a reviewed usage restriction and must not be attached to fictional identities. CC0 does not itself resolve privacy/publicity rights; [Creative Commons describes those retained rights](https://creativecommons.org/publicdomain/zero/1.0/).
+Photographs of real identifiable individuals must never be associated with fictional personal or clinical records, including employees, customers, clinicians and patients. Restrict those links to original non-identifying placeholder graphics, such as geometric avatars, or to the packaged AI-generated portraits, which depict no real person and are declared as AI-generated in provenance and in each file. Real-person photographs, if ever retained as standalone CC0 Media examples, need a reviewed usage restriction and must not be attached to fictional identities. CC0 does not itself resolve privacy/publicity rights; [Creative Commons describes those retained rights](https://creativecommons.org/publicdomain/zero/1.0/).
 
 Full and Media distributions can embed approved local content as BLOBs; Lite embeds none. No distribution requires network access, a cache directory or working third-party URLs for relational queries. If the asset pipeline is never run, original offline fixtures and/or zero-asset metadata remain supported. Bulk discovery/download runs and public distribution remain separately authorised actions.

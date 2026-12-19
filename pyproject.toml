@@ -53,7 +53,7 @@ include-package-data = false
 packages = [
   "ahatadb", "ahatadb.model", "ahatadb.generators", "ahatadb.build",
   "ahatadb.backends", "ahatadb.assets", "ahatadb.schema", "ahatadb.reference",
-  "ahatadb.profiles", "ahatadb.requirements",
+  "ahatadb.profiles", "ahatadb.requirements", "ahatadb.portraits",
 ]
 
 [tool.setuptools.package-dir]
@@ -62,12 +62,14 @@ packages = [
 "ahatadb.reference" = "reference"
 "ahatadb.profiles" = "config"
 "ahatadb.requirements" = "requirements"
+"ahatadb.portraits" = "assets/portraits"
 
 [tool.setuptools.package-data]
 "ahatadb.schema" = ["*.sql", "integration/*.sql", "postgresql/*.sql", "postgresql/integration/*.sql", "mysql/*.sql", "mysql/integration/*.sql", "mariadb/*.sql", "mariadb/integration/*.sql"]
 "ahatadb.reference" = ["*.json"]
 "ahatadb.profiles" = ["*.toml"]
 "ahatadb.requirements" = ["runtime.txt", "media.txt", "servers.txt"]
+"ahatadb.portraits" = ["manifest.json", "*.jpg"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

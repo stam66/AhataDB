@@ -29,10 +29,10 @@ def test_checked_in_native_schemas_are_current_and_framed(engine):
         engine,
         ("retail", "media", "health", "integration_retail_media", "integration_health_media"),
     )
-    assert len(inventory["tables"]) == 70
-    assert len(inventory["views"]) == 19
-    assert len(inventory["triggers"]) == 89
-    assert len(inventory["functions"]) == (89 if engine == "postgresql" else 0)
+    assert len(inventory["tables"]) == 71
+    assert len(inventory["views"]) == 20
+    assert len(inventory["triggers"]) == 90
+    assert len(inventory["functions"]) == (90 if engine == "postgresql" else 0)
 
 
 def test_native_numeric_and_text_representation_preserves_logical_precision():
@@ -139,4 +139,4 @@ def test_schema_catalogue_covers_every_authored_check():
         generated = "".join(render(engine).values())
         # Every original CHECK is emitted, plus the native completion singleton.
         assert generated.count(" CHECK (") == count + 1
-        assert sum(o["type"] == "trigger" for o in objects) == 89
+        assert sum(o["type"] == "trigger" for o in objects) == 90

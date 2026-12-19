@@ -1,9 +1,11 @@
+import io
 import json
 import random
 import shutil
 import sqlite3
 import subprocess
 import sys
+from collections import Counter
 from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
@@ -11,6 +13,7 @@ from pathlib import Path
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from PIL import Image
 
 from ahatadb.assets.formats import avi, pdf, probe, raster, svg, wav
 from ahatadb.assets.provenance import export_media, manifest
@@ -23,7 +26,8 @@ from ahatadb.generators.media import generate_media
 from ahatadb.generators.retail import generate_retail
 from ahatadb.media_config import MediaConfig, load_media_config
 from ahatadb.model.snapshot import TableData, read_snapshot, write_snapshot
-from ahatadb.resources import sha256
+from ahatadb.names import name_presentation
+from ahatadb.resources import resource_bytes, resource_text, sha256
 from ahatadb.retail_config import load_retail_config
 from ahatadb.validation import ValidationError, validate_source
 
@@ -52,19 +56,23 @@ def test_original_asset_coverage_and_provenance(media_source, snapshot):
         "video/x-msvideo",
         "application/pdf",
     }
-    assert len(rows["media_blob"]) == len(rows["media_content"]) == 12
+    assert len(rows["media_blob"]) == len(rows["media_content"]) == 44
     assert all(
         r["is_synthetic"] == 1 and r["contains_identifiable_people"] == 0
         for r in rows["media_asset"]
     )
-    assert all(
-        r["source_kind"] == "original" and r["license_id"] == "MIT"
-        for r in rows["media_provenance"]
-    )
+    assert all(r["license_id"] == "MIT" for r in rows["media_provenance"])
+    assert Counter(r["source_kind"] for r in rows["media_provenance"]) == {
+        "original": 12,
+        "ai_generated": 12,
+    }
+    assert {
+        r["creator_name"] for r in rows["media_provenance"] if r["source_kind"] == "ai_generated"
+    } == {"Grok image generation"}
     assert all(r["rights_holder"] == "Stamatis Kapetanakis" for r in rows["media_provenance"])
     assert all(sha256(r["content"]) == r["content_sha256"] for r in rows["media_blob"])
     document = manifest(media_source)
-    assert len(document["assets"]) == 8
+    assert len(document["assets"]) == 24
     assert document["source_dataset_id"] == media_source.dataset_id
     assert all(not p.get("source_url") for p in rows["media_provenance"])
 
@@ -123,7 +131,7 @@ def test_metadata_only_build_has_same_metadata_and_identity(media_source, media_
             full.execute(
                 "SELECT sum(has_blob) FROM vw_media_representation_availability"
             ).fetchone()[0]
-            == 12
+            == 44
         )
 
 
@@ -132,7 +140,7 @@ def test_binary_snapshot_roundtrip_and_tampering(media_source, tmp_path):
     write_snapshot(media_source, directory)
     assert read_snapshot(directory) == media_source
     assert (directory / "LICENSE").read_text().startswith("MIT License\n")
-    assert len(list((directory / "blobs").iterdir())) == 12
+    assert len(list((directory / "blobs").iterdir())) == 44
     references = [
         json.loads(line) for line in (directory / "media_blob.jsonl").read_text().splitlines()
     ]
@@ -168,7 +176,7 @@ def test_snapshot_provenance_cannot_drift(media_source, tmp_path):
 def test_export_bytes_and_manifest_match_source(media_source, tmp_path):
     path = tmp_path / "assets"
     report = export_media(media_source, path)
-    assert report["assets"] == 8
+    assert report["assets"] == 24
     exported = json.loads((path / "provenance.json").read_text())
     assert exported == manifest(media_source)
     assert "Stamatis Kapetanakis" in (path / "LICENSE").read_text()
@@ -182,7 +190,20 @@ def test_export_bytes_and_manifest_match_source(media_source, tmp_path):
         export_media(media_source, path)
 
 
-@pytest.mark.parametrize("values", [(-1, 1, 1), (True, 1, 1), (10001, 1, 1), (1, 0, 1), (1, 1, 0)])
+@pytest.mark.parametrize(
+    "values",
+    [
+        (-1, 1, 1),
+        (True, 1, 1),
+        (10001, 1, 1),
+        (1, 0, 1),
+        (1, 1, 0),
+        (1, 1, 1, 2, 0),
+        (1, 1, 1, 0, 2, 3, 0),
+        (1, 1, 1, 2, 2, 3, 3),
+        (1, 1, 1, 0, 0, 3, 3),
+    ],
+)
 def test_invalid_media_config(values):
     with pytest.raises(ConfigurationError):
         MediaConfig(*values)
@@ -319,7 +340,7 @@ def test_content_is_deduplicated_across_assets(media_db):
         )
         connection.execute("DELETE FROM media_blob WHERE content_sha256 = ?", (old,))
         connection.execute("DELETE FROM media_content WHERE content_sha256 = ?", (old,))
-        assert connection.execute("SELECT count(*) FROM media_blob").fetchone()[0] == 11
+        assert connection.execute("SELECT count(*) FROM media_blob").fetchone()[0] == 43
         with pytest.raises(sqlite3.IntegrityError):
             connection.execute("INSERT INTO media_blob SELECT * FROM media_blob LIMIT 1")
     assert validate_database(media_db, check_digests=False)["valid"]
@@ -372,7 +393,7 @@ def test_cli_media_snapshot_projections_and_export(tmp_path, capsys):
         main(["export-media", "--from-snapshot", str(source), "--output", str(tmp_path / "assets")])
         == 0
     )
-    assert json.loads(capsys.readouterr().out)["assets"] == 8
+    assert json.loads(capsys.readouterr().out)["assets"] == 24
 
 
 @pytest.mark.parametrize(
@@ -560,3 +581,175 @@ def test_media_documented_queries_execute(media_db):
             if sqlite3.complete_statement(statement):
                 assert connection.execute(statement).fetchall()
                 statement = ""
+
+
+def test_every_party_has_a_suitable_avatar(media_source, media_db):
+    rows = media_source.row_maps()
+    kinds = {r["party_id"]: r["party_kind"] for r in rows["core_party"]}
+    operations = {
+        r["asset_id"]: json.loads(r["recipe_json"])["operation"] for r in rows["media_provenance"]
+    }
+    sets = {
+        r["asset_id"]: json.loads(r["recipe_json"]).get("portrait_set")
+        for r in rows["media_provenance"]
+    }
+    asset_kinds = Counter(r["asset_kind"] for r in rows["media_asset"])
+    assert (asset_kinds["avatar"], asset_kinds["portrait"]) == (4, 12)
+    employees = {r["person_party_id"] for r in rows["core_employee"]}
+    assert employees and employees < {p for p, kind in kinds.items() if kind == "person"}
+    assert {r["party_id"] for r in rows["media_party_avatar"]} == set(kinds)
+    for link in rows["media_party_avatar"]:
+        party = link["party_id"]
+        if kinds[party] == "organisation":
+            assert operations[link["asset_id"]] == "organisation_emblem"
+        else:
+            assert operations[link["asset_id"]] == "ai_portrait"
+            assert sets[link["asset_id"]] == ("formal" if party in employees else "casual")
+    with closing(connect(media_db, read_only=True)) as connection:
+        view = connection.execute(
+            "SELECT party_kind, count(*), min(has_blob), min(width_px), max(height_px), "
+            "group_concat(DISTINCT mime_type) FROM vw_media_party_avatar GROUP BY party_kind "
+            "ORDER BY party_kind"
+        ).fetchall()
+    people = sum(kind == "person" for kind in kinds.values())
+    assert list(map(tuple, view)) == [
+        ("organisation", len(kinds) - people, 1, 128, 128, "image/png"),
+        ("person", people, 1, 320, 480, "image/jpeg"),
+    ]
+
+
+def test_portraits_are_declared_ai_generated_and_match_their_manifest(media_source):
+    document = json.loads(resource_text("portraits", "manifest.json"))
+    assert document["source_kind"] == "ai_generated" and document["license_id"] == "MIT"
+    entries = document["portraits"]
+    assert Counter((e["portrait_set"], e["presentation"]) for e in entries) == {
+        ("formal", "feminine"): 28,
+        ("formal", "masculine"): 24,
+        ("casual", "feminine"): 20,
+        ("casual", "masculine"): 21,
+    }
+    assert len({e["sha256"] for e in entries}) == len({e["source_sha256"] for e in entries}) == 93
+    for entry in entries:
+        for name, digest, size in (
+            (entry["file"], entry["sha256"], (320, 480)),
+            (entry["thumbnail_file"], entry["thumbnail_sha256"], (96, 144)),
+        ):
+            data = resource_bytes("portraits", name)
+            assert sha256(data) == digest
+            with Image.open(io.BytesIO(data)) as image:
+                assert image.format == "JPEG" and image.size == size
+                assert dict(image.getexif()) == {270: document["notice"].split(" Any ")[0]}
+    rows = media_source.row_maps()
+    for row in rows["media_provenance"]:
+        recipe = json.loads(row["recipe_json"])
+        if recipe["operation"] == "ai_portrait":
+            assert row["source_kind"] == "ai_generated"
+            assert row["original_content_sha256"] in {e["sha256"] for e in entries}
+
+
+def test_portraits_suit_given_names(media_source):
+    assert name_presentation("Mary", "en_GB") == "feminine"
+    assert name_presentation("Robert", "en_GB") == "masculine"
+    assert name_presentation("Zzyzx", "en_GB") is None
+    assert name_presentation(None, "en_GB") is None
+    assert name_presentation("Mary", "xx_XX") is None
+    rows = media_source.row_maps()
+    presentations = {
+        r["asset_id"]: json.loads(r["recipe_json"]).get("presentation")
+        for r in rows["media_provenance"]
+    }
+    shown = {r["party_id"]: presentations[r["asset_id"]] for r in rows["media_party_avatar"]}
+    outcomes = Counter()
+    for person in rows["core_person"]:
+        wanted = name_presentation(person["given_name"], person["name_locale"])
+        outcomes[wanted] += 1
+        assert wanted in (None, shown[person["party_id"]])
+    assert outcomes["feminine"] and outcomes["masculine"]
+    person = next(
+        p for p in rows["core_person"] if name_presentation(p["given_name"], p["name_locale"])
+    )
+    employees = {r["person_party_id"] for r in rows["core_employee"]}
+    sets = {
+        r["asset_id"]: json.loads(r["recipe_json"]).get("portrait_set")
+        for r in rows["media_provenance"]
+    }
+    wanted_set = "formal" if person["party_id"] in employees else "casual"
+    other = next(
+        a
+        for a, shows in presentations.items()
+        if shows not in (None, shown[person["party_id"]]) and sets[a] == wanted_set
+    )
+    tables = tuple(
+        TableData(
+            t.spec,
+            tuple(
+                replace(r, asset_id=other) if r.party_id == person["party_id"] else r
+                for r in t.rows
+            ),
+        )
+        if t.spec.name == "media_party_avatar"
+        else t
+        for t in media_source.tables
+    )
+    with pytest.raises(ValidationError, match="does not suit the given name"):
+        validate_source(replace(media_source, tables=tables))
+
+
+def test_employee_must_not_take_a_casual_portrait(media_source):
+    rows = media_source.row_maps()
+    employee = rows["core_employee"][0]["person_party_id"]
+    given = {r["party_id"]: (r["given_name"], r["name_locale"]) for r in rows["core_person"]}
+    casual = next(
+        r["asset_id"]
+        for r in rows["media_provenance"]
+        if json.loads(r["recipe_json"]).get("portrait_set") == "casual"
+        and json.loads(r["recipe_json"])["presentation"]
+        == (name_presentation(*given[employee]) or "feminine")
+    )
+    tables = tuple(
+        TableData(
+            t.spec,
+            tuple(replace(r, asset_id=casual) if r.party_id == employee else r for r in t.rows),
+        )
+        if t.spec.name == "media_party_avatar"
+        else t
+        for t in media_source.tables
+    )
+    with pytest.raises(ValidationError, match="employees take formal portraits"):
+        validate_source(replace(media_source, tables=tables))
+
+
+def test_drawn_person_avatars_remain_available(snapshot):
+    config = replace(load_media_config(), person_avatars=8, formal_portraits=0, casual_portraits=0)
+    source = generate_media(snapshot, config)
+    validate_source(source)
+    rows = source.row_maps()
+    kinds = {r["party_id"]: r["party_kind"] for r in rows["core_party"]}
+    operations = {
+        r["asset_id"]: json.loads(r["recipe_json"])["operation"] for r in rows["media_provenance"]
+    }
+    assert {r["source_kind"] for r in rows["media_provenance"]} == {"original"}
+    for link in rows["media_party_avatar"]:
+        expected = "person_avatar" if kinds[link["party_id"]] == "person" else "organisation_emblem"
+        assert operations[link["asset_id"]] == expected
+
+
+def test_avatar_must_suit_party_kind(media_source):
+    rows = media_source.row_maps()
+    person = next(r["party_id"] for r in rows["core_party"] if r["party_kind"] == "person")
+    emblem = next(
+        r["asset_id"]
+        for r in rows["media_provenance"]
+        if json.loads(r["recipe_json"])["operation"] == "organisation_emblem"
+    )
+    tables = tuple(
+        TableData(
+            t.spec,
+            tuple(replace(r, asset_id=emblem) if r.party_id == person else r for r in t.rows),
+        )
+        if t.spec.name == "media_party_avatar"
+        else t
+        for t in media_source.tables
+    )
+    with pytest.raises(ValidationError, match="does not suit the party kind"):
+        validate_source(replace(media_source, tables=tables))

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Media schema 0.2.0: every person and organisation now has a picture. New `avatar` and `portrait` asset kinds, `media_party_avatar` table and `vw_media_party_avatar` view. People get one of 93 AI-generated portraits packaged in `assets/portraits` (52 formal for employees, 41 casual for everyone else); organisations get a drawn emblem. Portraits are paired with given names using the Faker male/female name lists; no sex or gender is stored. Portraits depict no real person and carry `source_kind = ai_generated`, a new provenance value. Media profiles gain `formal_portraits`, `casual_portraits`, `organisation_avatars` and `person_avatars` (drawn figures, used instead of portraits when set). Sources and databases built with Media 0.1.0 must be regenerated. Full databases grow by about 2.4 MB.
+- Assets: `ahatadb discover-assets` and `ahatadb review-asset` find Openverse CC0 image candidates and keep a local review ledger. No external content is fetched into, or referenced by, any dataset.
+
 ## 1.0.1
 
 - Retail: yen prices were 5–150 yen, the same numeric range as pounds or euros. Prices are now multiplied per currency (`price_multipliers` in `reference/retail.json`, JPY × 100). This changes generated JPY prices and every amount derived from them; all other rows are unchanged. The Retail fixture hash, table digests, dataset ID and release databases therefore differ from 1.0.0. Schemas and formats are unchanged.

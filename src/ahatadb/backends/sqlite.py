@@ -6,7 +6,7 @@ from contextlib import closing
 from functools import lru_cache
 from pathlib import Path
 
-from ahatadb.distributions import SCHEMA_PATHS, distribution_by_name
+from ahatadb.distributions import SCHEMA_PATHS, SCHEMA_VERSIONS, distribution_by_name
 from ahatadb.model.core import TABLES
 from ahatadb.model.snapshot import Snapshot, TableData, table_specs
 from ahatadb.resources import canonical_json, resource_text, sha256
@@ -141,7 +141,7 @@ def validate_connection(connection: sqlite3.Connection, *, check_digests: bool =
     elif build["distribution_name"] != distribution:
         raise ValidationError(["distribution name does not match included modules"])
     selected = distribution_by_name(distribution)
-    expected_modules = sorted([("core", "0.2.0")] + [(name, "0.1.0") for name in selected.modules])
+    expected_modules = sorted((name, SCHEMA_VERSIONS[name]) for name in ("core", *selected.modules))
     if modules != expected_modules:
         raise ValidationError(["missing or incompatible build/module metadata"])
     config = config_from_json(build["config_json"])
@@ -272,6 +272,7 @@ def validate_connection(connection: sqlite3.Connection, *, check_digests: bool =
             "vw_media_representation_availability",
             "vw_media_collection_contents",
             "vw_media_tag_usage",
+            "vw_media_party_avatar",
         ):
             connection.execute(f"SELECT * FROM {view}").fetchall()
     if include_health:

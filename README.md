@@ -47,7 +47,7 @@ At least one organisation is required, with at least one department and location
 
 Retail profiles in `config/retail-{tiny,small,medium}.toml` contain 50, 5,000 and 100,000 orders, and 30, 500 and 5,000 products. Use `--retail-config` for a separate custom Retail TOML file, or `--customers`, `--suppliers`, `--categories`, `--products`, `--warehouses`, and `--orders` to override counts. Warehouses cannot exceed Core locations, and customer/supplier roles cannot exceed available Core parties excluding the group root. Orders require customers, products and warehouses; products require suppliers, categories and warehouses.
 
-AhataDB **1.0.1** uses Core schema **0.2.0** and Retail, Media, Health and integration schemas **0.1.0**. Source format is **2** without Media and **3** with Media; SQLite format remains **2**. Compatible Phase 2–6 sources/databases remain supported. Format-1 Core development data must be regenerated. Package, module and source versions are independent; see the [compatibility policy](docs/compatibility.md) for the stable baseline and rebuild path.
+AhataDB **1.0.1** uses Core and Media schemas **0.2.0** and Retail, Health and integration schemas **0.1.0** (unreleased `main` only; release 1.0.1 has Media 0.1.0). Source format is **2** without Media and **3** with Media; SQLite format remains **2**. Compatible Phase 2–6 sources/databases remain supported. Format-1 Core development data must be regenerated. Package, module and source versions are independent; see the [compatibility policy](docs/compatibility.md) for the stable baseline and rebuild path.
 
 Reproducibility means identical logical records for the same effective configuration, source code, authored fixtures and pinned runtime/dependencies. Faker is pinned to a patch version. Build metadata records code/resource hashes, the runtime, dataset identity and per-table logical digests. SQLite file bytes are not promised identical across runtime versions.
 
@@ -59,7 +59,7 @@ ahatadb build --from-snapshot exports/media-small --module media
 ahatadb export-media --from-snapshot exports/media-small --output exports/original-media
 ```
 
-This generates 20 original assets (PNG/SVG illustrations, WAV tones, AVI animations and PDF documents) plus raster previews/thumbnails, with no downloaded material. Use the same snapshot with `--module core` or `--module retail` to project those files. Without `--with-retail`, Media requires only Core. `--without-blobs` retains metadata/provenance while omitting payloads; see [Phase 3](docs/phase3.md). No external acquisition or publication command is implemented.
+This generates 20 original fixtures (PNG/SVG illustrations, WAV tones, AVI animations and PDF documents) plus raster previews/thumbnails, and a picture for every person and organisation through `vw_media_party_avatar`: 93 AI-generated portraits (52 formal for employees, 41 casual for everyone else) and 12 drawn organisation emblems. The portraits ship with the package, depict no real person and are recorded as `ai_generated`; nothing is downloaded. Use the same snapshot with `--module core` or `--module retail` to project those files. Without `--with-retail`, Media requires only Core. `--without-blobs` retains metadata/provenance while omitting payloads; see [Phase 3](docs/phase3.md). No external acquisition or publication command is implemented.
 
 ## Synthetic Health
 
@@ -141,4 +141,4 @@ The implemented distributions are `Ahata.sqlite` (all modules and bridges), `Aha
 
 [MIT licence](LICENSE). Copyright © 2026 Stamatis Kapetanakis, confirmed by the owner. This applies to original project materials and original datasets to the extent applicable rights exist. External assets require verified CC0 provenance and manual approval; no external assets have been acquired. [`assets/provenance.json`](assets/provenance.json) records original generated assets under MIT, with their recipes/hashes.
 
-All personal and clinical records must be synthetic. Names and addresses may coincidentally resemble real ones. Generated contacts use documentation domains; no phone numbers or real-person photographs are generated. Never associate photographs of real identifiable people with fictional personal or clinical records. No proprietary example databases are incorporated.
+All personal and clinical records must be synthetic. Names and addresses may coincidentally resemble real ones. Generated contacts use documentation domains; no phone numbers or real-person photographs are generated. Portraits are AI-generated and depict no real person; any resemblance is coincidental. Never associate photographs of real identifiable people with fictional personal or clinical records. No proprietary example databases are incorporated.

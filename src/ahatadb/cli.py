@@ -36,7 +36,15 @@ CORE_OVERRIDES = (
     "locations",
 )
 RETAIL_OVERRIDES = ("customers", "suppliers", "categories", "products", "warehouses", "orders")
-MEDIA_OVERRIDES = ("assets", "collections", "tags")
+MEDIA_OVERRIDES = (
+    "assets",
+    "collections",
+    "tags",
+    "person_avatars",
+    "organisation_avatars",
+    "formal_portraits",
+    "casual_portraits",
+)
 HEALTH_OVERRIDES = (
     "patients",
     "clinicians",
@@ -110,6 +118,24 @@ def main(argv=None) -> int:
     )
     media_export.add_argument("--from-snapshot", type=Path, required=True)
     media_export.add_argument("--output", type=Path, required=True)
+    discover = commands.add_parser(
+        "discover-assets",
+        help="search Openverse for CC0 image candidates and record them in a local ledger",
+    )
+    discover.add_argument("--query", required=True)
+    discover.add_argument("--intended-use", required=True)
+    discover.add_argument("--ledger", type=Path, required=True)
+    discover.add_argument("--page-size", type=int, default=10)
+    discover.add_argument("--page", type=int, default=1)
+    discover.add_argument("--any-category", action="store_true", help="not only photographs")
+    review = commands.add_parser(
+        "review-asset", help="record a reviewed state change for a ledger candidate"
+    )
+    review.add_argument("--ledger", type=Path, required=True)
+    review.add_argument("--id", required=True, help="Openverse record ID")
+    review.add_argument("--state", required=True)
+    review.add_argument("--actor", required=True)
+    review.add_argument("--note", required=True)
     for name in ("build-server", "build-server-set", "validate-server"):
         native = commands.add_parser(name, help="native PostgreSQL/MySQL/MariaDB support")
         native.add_argument("--engine", choices=ENGINES, required=True)
@@ -170,6 +196,30 @@ def main(argv=None) -> int:
                     f"{args.engine} operation failed ({type(exc).__name__}); "
                     "the server returned an error"
                 ) from exc
+        elif args.command in ("discover-assets", "review-asset"):
+            from datetime import UTC, datetime
+
+            from ahatadb.assets import openverse
+
+            now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+            ledger = openverse.read_ledger(args.ledger)
+            if args.command == "discover-assets":
+                found = openverse.search(
+                    args.query,
+                    page_size=args.page_size,
+                    page=args.page,
+                    photographs_only=not args.any_category,
+                )
+                added = openverse.record_discovered(
+                    ledger, found, query=args.query, intended_use=args.intended_use, at=now
+                )
+                report = {"query": args.query, "cc0_candidates": len(found), "added": added}
+            else:
+                changed = openverse.transition(
+                    ledger, args.id, args.state, actor=args.actor, note=args.note, at=now
+                )
+                report = {"id": args.id, "state": changed["state"]}
+            openverse.write_ledger(args.ledger, ledger)
         elif args.command == "export-media":
             report = export_media(read_snapshot(args.from_snapshot), args.output)
         elif args.command == "validate-set":

@@ -93,6 +93,91 @@ def raster(seed):
     )
 
 
+AVATAR_BACKGROUNDS = (
+    (38, 70, 83),
+    (42, 157, 143),
+    (233, 196, 106),
+    (244, 162, 97),
+    (231, 111, 81),
+    (69, 123, 157),
+    (106, 76, 147),
+    (129, 178, 154),
+    (188, 108, 37),
+    (96, 108, 56),
+    (157, 78, 221),
+    (0, 119, 182),
+)
+AVATAR_FOREGROUNDS = ((250, 250, 245), (29, 53, 87), (255, 236, 209), (20, 33, 61))
+
+
+def _avatar_colours(seed):
+    data = bytes.fromhex(seed)
+    background = AVATAR_BACKGROUNDS[data[0] % len(AVATAR_BACKGROUNDS)]
+    choices = [c for c in AVATAR_FOREGROUNDS if abs(sum(c) - sum(background)) > 150]
+    return data, background, choices[data[1] % len(choices)]
+
+
+def _avatar_representations(image, operation):
+    Image, _ = pillow()
+    return (
+        (
+            image_bytes(image, "PNG", compress_level=9, optimize=False),
+            "png",
+            "image/png",
+            {"width_px": 128, "height_px": 128},
+            {"operation": operation, "version": 1},
+        ),
+        (
+            image_bytes(
+                image.resize((48, 48), Image.Resampling.LANCZOS),
+                "PNG",
+                compress_level=9,
+                optimize=False,
+            ),
+            "png",
+            "image/png",
+            {"width_px": 48, "height_px": 48},
+            {"operation": "resize", "resampling": "lanczos"},
+        ),
+    )
+
+
+def person_avatar(seed):
+    """Abstract head-and-shoulders figure; depicts nobody."""
+    Image, ImageDraw = pillow()
+    data, background, figure = _avatar_colours(seed)
+    image = Image.new("RGB", (128, 128), background)
+    draw = ImageDraw.Draw(image)
+    head = 22 + data[2] % 5
+    draw.ellipse((64 - head, 50 - head, 64 + head, 50 + head), fill=figure)
+    width = 44 + data[3] % 9
+    draw.ellipse((64 - width, 84, 64 + width, 180), fill=figure)
+    accent = data[4] % 4
+    if accent == 1:
+        draw.rectangle((0, 0, 127, 127), outline=figure, width=5)
+    elif accent == 2:
+        draw.ellipse((98, 10, 118, 30), fill=figure)
+    elif accent == 3:
+        draw.rectangle((0, 0, 127, 9), fill=figure)
+    return _avatar_representations(image, "person_avatar")
+
+
+def organisation_emblem(seed):
+    """Symmetric block emblem for an organisation."""
+    Image, ImageDraw = pillow()
+    data, background, mark = _avatar_colours(seed)
+    image = Image.new("RGB", (128, 128), background)
+    draw = ImageDraw.Draw(image)
+    bits = int.from_bytes(data[2:4], "big") | 0b100
+    for row in range(5):
+        for column in range(3):
+            if bits >> (row * 3 + column) & 1:
+                for x in {column, 4 - column}:
+                    left, top = 24 + x * 16, 24 + row * 16
+                    draw.rectangle((left, top, left + 15, top + 15), fill=mark)
+    return _avatar_representations(image, "organisation_emblem")
+
+
 def svg(seed):
     colors = ["#" + seed[i : i + 6] for i in (0, 6, 12)]
     data = (

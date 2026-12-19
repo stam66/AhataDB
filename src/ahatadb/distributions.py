@@ -10,6 +10,14 @@ DEPENDENCIES = {
     "integration_retail_media": ("retail", "media"),
     "integration_health_media": ("health", "media"),
 }
+SCHEMA_VERSIONS = {
+    "core": "0.2.0",
+    "retail": "0.1.0",
+    "media": "0.2.0",
+    "health": "0.1.0",
+    "integration_retail_media": "0.1.0",
+    "integration_health_media": "0.1.0",
+}
 SCHEMA_PATHS = {
     "core": "core.sql",
     "retail": "retail.sql",

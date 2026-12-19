@@ -18,7 +18,7 @@ CREATE TABLE media_asset (
     CONSTRAINT ck_media_asset_1 CHECK (char_length(asset_code) BETWEEN 1 AND 64 AND (substr(asset_code, 1, 1) REGEXP '(?s)^[A-Za-z0-9]$(?!.)') AND NOT (asset_code REGEXP '(?s)^.*[^A-Za-z0-9_-].*$(?!.)')),
     CONSTRAINT ck_media_asset_2 CHECK (char_length(trim(title)) > 0),
     CONSTRAINT ck_media_asset_3 CHECK (char_length(trim(description_text)) > 0),
-    CONSTRAINT ck_media_asset_4 CHECK (char_length(trim(asset_kind)) > 0 AND asset_kind IN ('photograph', 'illustration', 'audio', 'video', 'document')),
+    CONSTRAINT ck_media_asset_4 CHECK (char_length(trim(asset_kind)) > 0 AND asset_kind IN ('photograph', 'illustration', 'avatar', 'portrait', 'audio', 'video', 'document')),
     CONSTRAINT ck_media_asset_5 CHECK (owner_organisation_id > 0),
     CONSTRAINT ck_media_asset_6 CHECK (char_length(trim(created_on)) > 0 AND (created_on REGEXP '(?s)^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$(?!.)')),
     CONSTRAINT ck_media_asset_7 CHECK (is_synthetic = 1),
@@ -74,7 +74,7 @@ CREATE TABLE media_provenance (
     CONSTRAINT fk_media_provenance_0 FOREIGN KEY (original_content_sha256) REFERENCES media_content (content_sha256) ON DELETE RESTRICT,
     CONSTRAINT fk_media_provenance_1 FOREIGN KEY (asset_id) REFERENCES media_asset (asset_id) ON DELETE RESTRICT,
     CONSTRAINT ck_media_provenance_0 CHECK (asset_id > 0),
-    CONSTRAINT ck_media_provenance_1 CHECK (char_length(trim(source_kind)) > 0 AND source_kind = 'original'),
+    CONSTRAINT ck_media_provenance_1 CHECK (char_length(trim(source_kind)) > 0 AND source_kind IN ('original', 'ai_generated')),
     CONSTRAINT ck_media_provenance_2 CHECK (char_length(trim(creator_name)) > 0),
     CONSTRAINT ck_media_provenance_3 CHECK (char_length(trim(rights_holder)) > 0),
     CONSTRAINT ck_media_provenance_4 CHECK (char_length(trim(license_id)) > 0 AND license_id = 'MIT'),
@@ -272,6 +272,32 @@ END//
 DELIMITER ;
 
 -- ahatadb:statement
+CREATE TABLE media_party_avatar (
+    party_id BIGINT NOT NULL,
+    asset_id BIGINT NOT NULL,
+    linked_on LONGTEXT NOT NULL,
+    PRIMARY KEY (party_id),
+    CONSTRAINT fk_media_party_avatar_0 FOREIGN KEY (asset_id) REFERENCES media_asset (asset_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_media_party_avatar_1 FOREIGN KEY (party_id) REFERENCES core_party (party_id) ON DELETE RESTRICT,
+    CONSTRAINT ck_media_party_avatar_0 CHECK (party_id > 0),
+    CONSTRAINT ck_media_party_avatar_1 CHECK (asset_id > 0),
+    CONSTRAINT ck_media_party_avatar_2 CHECK (char_length(trim(linked_on)) > 0 AND (linked_on REGEXP '(?s)^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$(?!.)'))
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_nopad_bin;
+
+-- ahatadb:statement
+CREATE INDEX ix_media_party_avatar_asset_id ON media_party_avatar(asset_id);
+
+-- ahatadb:statement
+DELIMITER //
+CREATE TRIGGER trg_media_party_avatar_key_update BEFORE UPDATE ON media_party_avatar FOR EACH ROW
+BEGIN
+    IF NOT (NEW.party_id <=> OLD.party_id) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'primary key is immutable';
+    END IF;
+END//
+DELIMITER ;
+
+-- ahatadb:statement
 DELIMITER //
 CREATE TRIGGER trg_media_representation_cycle_insert BEFORE INSERT ON media_representation FOR EACH ROW
 BEGIN
@@ -335,4 +361,16 @@ CREATE VIEW vw_media_tag_usage AS
 SELECT t.tag_id, t.tag_code, t.tag_label, count(at.asset_id) AS asset_count
 FROM media_tag t LEFT JOIN media_asset_tag at USING (tag_id)
 GROUP BY t.tag_id, t.tag_code, t.tag_label;
+
+-- ahatadb:statement
+CREATE VIEW vw_media_party_avatar AS
+SELECT p.party_id, p.party_kind, p.display_name, a.asset_id, a.asset_code,
+       r.content_sha256, c.mime_type, c.byte_length, r.width_px, r.height_px,
+       CASE WHEN b.content_sha256 IS NULL THEN 0 ELSE 1 END AS has_blob
+FROM media_party_avatar pa JOIN core_party p ON p.party_id = pa.party_id
+JOIN media_asset a ON a.asset_id = pa.asset_id
+JOIN media_representation r ON r.asset_id = a.asset_id
+    AND r.representation_role = 'original'
+JOIN media_content c ON c.content_sha256 = r.content_sha256
+LEFT JOIN media_blob b ON b.content_sha256 = c.content_sha256;
 

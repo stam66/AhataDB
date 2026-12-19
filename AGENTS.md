@@ -16,7 +16,7 @@ The package version is 1.0.1; logical schema and source revisions are versioned 
 - Use explicit seeds, deterministic identifiers and an explicit simulated date. Pin the reproducible environment. No use of wall-clock time or Python's process-randomised `hash()` for generated content.
 - Enable and verify SQLite foreign keys on every application connection, before transactions. Prefer explicit constraints and transactions. Use parameterised queries.
 - All personal and clinical records must be synthetic. Never import production personal records, scraped identities or proprietary example databases.
-- Never connect photographs of real identifiable people to fictional persons, employees, customers, clinicians, patients or clinical records. Use original non-identifying placeholders for such links.
+- Never connect photographs of real identifiable people to fictional persons, employees, customers, clinicians, patients or clinical records. Use original non-identifying placeholders for such links, or the AI-generated portraits in `assets/portraits`, which depict no real person and must stay declared as `ai_generated`. Portraits are paired with given names for display only; do not store or derive sex or gender from that pairing.
 - External assets must be verified as CC0 against original sources and approved manually. Keep machine-readable provenance, evidence hashes, original hashes and derivative lineage. Search metadata alone is insufficient.
 - Relational builds, examples and default tests must work offline without external assets or API credentials.
 - Never hardcode, commit, log or embed credentials. Use environment variables; `.env.example` contains names and empty values only.

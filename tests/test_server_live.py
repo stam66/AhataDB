@@ -341,7 +341,13 @@ def test_no_asset_full_source_remains_relationally_usable(server_set, snapshot):
         generate_health(
             generate_media(
                 generate_retail(snapshot, load_retail_config()),
-                replace(load_media_config(), assets=0),
+                replace(
+                    load_media_config(),
+                    assets=0,
+                    organisation_avatars=0,
+                    formal_portraits=0,
+                    casual_portraits=0,
+                ),
             ),
             load_health_config(),
         )

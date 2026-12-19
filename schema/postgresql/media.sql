@@ -18,7 +18,7 @@ CREATE TABLE media_asset (
     CONSTRAINT ck_media_asset_1 CHECK (length(asset_code) BETWEEN 1 AND 64 AND (substr(asset_code, 1, 1) ~ '(?s)^[A-Za-z0-9]$(?!.)') AND NOT (asset_code ~ '(?s)^.*[^A-Za-z0-9_-].*$(?!.)')),
     CONSTRAINT ck_media_asset_2 CHECK (length(trim(title)) > 0),
     CONSTRAINT ck_media_asset_3 CHECK (length(trim(description_text)) > 0),
-    CONSTRAINT ck_media_asset_4 CHECK (length(trim(asset_kind)) > 0 AND asset_kind IN ('photograph', 'illustration', 'audio', 'video', 'document')),
+    CONSTRAINT ck_media_asset_4 CHECK (length(trim(asset_kind)) > 0 AND asset_kind IN ('photograph', 'illustration', 'avatar', 'portrait', 'audio', 'video', 'document')),
     CONSTRAINT ck_media_asset_5 CHECK (owner_organisation_id > 0),
     CONSTRAINT ck_media_asset_6 CHECK (length(trim(created_on)) > 0 AND (created_on ~ '(?s)^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$(?!.)')),
     CONSTRAINT ck_media_asset_7 CHECK (is_synthetic = 1),
@@ -80,7 +80,7 @@ CREATE TABLE media_provenance (
     CONSTRAINT fk_media_provenance_0 FOREIGN KEY (original_content_sha256) REFERENCES media_content (content_sha256) ON DELETE RESTRICT,
     CONSTRAINT fk_media_provenance_1 FOREIGN KEY (asset_id) REFERENCES media_asset (asset_id) ON DELETE RESTRICT,
     CONSTRAINT ck_media_provenance_0 CHECK (asset_id > 0),
-    CONSTRAINT ck_media_provenance_1 CHECK (length(trim(source_kind)) > 0 AND source_kind = 'original'),
+    CONSTRAINT ck_media_provenance_1 CHECK (length(trim(source_kind)) > 0 AND source_kind IN ('original', 'ai_generated')),
     CONSTRAINT ck_media_provenance_2 CHECK (length(trim(creator_name)) > 0),
     CONSTRAINT ck_media_provenance_3 CHECK (length(trim(rights_holder)) > 0),
     CONSTRAINT ck_media_provenance_4 CHECK (length(trim(license_id)) > 0 AND license_id = 'MIT'),
@@ -299,6 +299,35 @@ $ahatadb$;
 CREATE TRIGGER trg_media_asset_tag_key_update BEFORE UPDATE ON media_asset_tag FOR EACH ROW EXECUTE FUNCTION fn_14bbf8ecae4308e75b5538fe();
 
 -- ahatadb:statement
+CREATE TABLE media_party_avatar (
+    party_id BIGINT NOT NULL,
+    asset_id BIGINT NOT NULL,
+    linked_on TEXT COLLATE "C" NOT NULL,
+    PRIMARY KEY (party_id),
+    CONSTRAINT fk_media_party_avatar_0 FOREIGN KEY (asset_id) REFERENCES media_asset (asset_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_media_party_avatar_1 FOREIGN KEY (party_id) REFERENCES core_party (party_id) ON DELETE RESTRICT,
+    CONSTRAINT ck_media_party_avatar_0 CHECK (party_id > 0),
+    CONSTRAINT ck_media_party_avatar_1 CHECK (asset_id > 0),
+    CONSTRAINT ck_media_party_avatar_2 CHECK (length(trim(linked_on)) > 0 AND (linked_on ~ '(?s)^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$(?!.)'))
+);
+
+-- ahatadb:statement
+CREATE INDEX ix_media_party_avatar_asset_id ON media_party_avatar(asset_id);
+
+-- ahatadb:statement
+CREATE FUNCTION fn_2d4840323212ec951e6c2f62() RETURNS trigger LANGUAGE plpgsql SET search_path FROM CURRENT AS $ahatadb$
+BEGIN
+    IF NEW.party_id IS DISTINCT FROM OLD.party_id THEN
+        RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = 'primary key is immutable';
+    END IF;
+    RETURN NEW;
+END;
+$ahatadb$;
+
+-- ahatadb:statement
+CREATE TRIGGER trg_media_party_avatar_key_update BEFORE UPDATE ON media_party_avatar FOR EACH ROW EXECUTE FUNCTION fn_2d4840323212ec951e6c2f62();
+
+-- ahatadb:statement
 CREATE FUNCTION fn_0203baa7195b8a40769a0166() RETURNS trigger LANGUAGE plpgsql SET search_path FROM CURRENT AS $ahatadb$
 BEGIN
     IF (NEW.parent_representation_id IS NOT NULL) AND (EXISTS (
@@ -368,4 +397,16 @@ CREATE VIEW vw_media_tag_usage AS
 SELECT t.tag_id, t.tag_code, t.tag_label, count(at.asset_id) AS asset_count
 FROM media_tag t LEFT JOIN media_asset_tag at USING (tag_id)
 GROUP BY t.tag_id, t.tag_code, t.tag_label;
+
+-- ahatadb:statement
+CREATE VIEW vw_media_party_avatar AS
+SELECT p.party_id, p.party_kind, p.display_name, a.asset_id, a.asset_code,
+       r.content_sha256, c.mime_type, c.byte_length, r.width_px, r.height_px,
+       CASE WHEN b.content_sha256 IS NULL THEN 0 ELSE 1 END AS has_blob
+FROM media_party_avatar pa JOIN core_party p ON p.party_id = pa.party_id
+JOIN media_asset a ON a.asset_id = pa.asset_id
+JOIN media_representation r ON r.asset_id = a.asset_id
+    AND r.representation_role = 'original'
+JOIN media_content c ON c.content_sha256 = r.content_sha256
+LEFT JOIN media_blob b ON b.content_sha256 = c.content_sha256;
 

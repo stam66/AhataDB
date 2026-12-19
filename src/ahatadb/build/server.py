@@ -14,7 +14,12 @@ from ahatadb.backends.server import (
     native_sql,
 )
 from ahatadb.backends.sqlite import schema_sql
-from ahatadb.distributions import DISTRIBUTIONS, MODULE_ORDER, distribution_by_name
+from ahatadb.distributions import (
+    DISTRIBUTIONS,
+    MODULE_ORDER,
+    SCHEMA_VERSIONS,
+    distribution_by_name,
+)
 from ahatadb.model.core import TABLES as CORE_TABLES
 from ahatadb.model.snapshot import Snapshot, TableData, table_specs
 from ahatadb.resources import (
@@ -132,7 +137,7 @@ def validate_session(session, *, check_digests=True):
         raise ValidationError(["native CHECK enforcement is disabled"])
     if session.catalogue_digest() != backend["catalogue_sha256"]:
         raise ValidationError(["native schema catalogue differs from the completed build"])
-    expected_modules = sorted([("core", "0.2.0")] + [(m, "0.1.0") for m in selected.modules])
+    expected_modules = sorted((m, SCHEMA_VERSIONS[m]) for m in ("core", *selected.modules))
     actual_modules = [
         tuple(r.values())
         for r in session.rows(

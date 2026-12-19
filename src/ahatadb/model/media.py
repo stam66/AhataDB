@@ -88,6 +88,19 @@ class AssetTag:
     tag_id: int
 
 
+@dataclass(frozen=True, slots=True)
+class PartyAvatar:
+    party_id: int
+    asset_id: int
+    linked_on: str
+
+
+AVATAR_OPERATIONS = {
+    "person": ("person_avatar", "ai_portrait"),
+    "organisation": ("organisation_emblem",),
+}
+DRAWN_AVATAR_OPERATIONS = ("person_avatar", "organisation_emblem")
+
 TABLES = (
     TableSpec("media_asset", Asset, ("asset_id",)),
     TableSpec("media_content", Content, ("content_sha256",)),
@@ -98,6 +111,7 @@ TABLES = (
     TableSpec("media_collection_item", CollectionItem, ("collection_id", "asset_id")),
     TableSpec("media_tag", Tag, ("tag_id",)),
     TableSpec("media_asset_tag", AssetTag, ("asset_id", "tag_id")),
+    TableSpec("media_party_avatar", PartyAvatar, ("party_id",)),
 )
 
 UNIQUE_KEYS = {
@@ -129,4 +143,6 @@ FOREIGN_KEYS = (
     ("media_collection_item", ("asset_id",), "media_asset", ("asset_id",)),
     ("media_asset_tag", ("asset_id",), "media_asset", ("asset_id",)),
     ("media_asset_tag", ("tag_id",), "media_tag", ("tag_id",)),
+    ("media_party_avatar", ("party_id",), "core_party", ("party_id",)),
+    ("media_party_avatar", ("asset_id",), "media_asset", ("asset_id",)),
 )

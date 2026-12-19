@@ -234,7 +234,7 @@ def test_lite_differs_only_in_blobs_and_availability_views(six_files):
         ):
             assert {r[0] for r in full.execute(f"SELECT is_embedded FROM {view}")} == {1}
             assert {r[0] for r in lite.execute(f"SELECT is_embedded FROM {view}")} == {0}
-        assert full.execute("SELECT count(*) FROM media_blob").fetchone()[0] == 12
+        assert full.execute("SELECT count(*) FROM media_blob").fetchone()[0] == 44
         assert lite.execute("SELECT count(*) FROM media_blob").fetchone()[0] == 0
 
 

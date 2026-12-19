@@ -9,7 +9,8 @@ from datetime import date
 from ahatadb.assets.formats import probe
 from ahatadb.media_config import MediaConfig
 from ahatadb.model import media as m
-from ahatadb.resources import canonical_json, sha256
+from ahatadb.names import name_presentation
+from ahatadb.resources import canonical_json, resource_text, sha256
 from ahatadb.validation import ValidationError, _cycles, config_from_json
 
 MIME_EXTENSIONS = {
@@ -182,7 +183,8 @@ def validate_media_rows(tables, as_of_date):
             "media_asset: must be synthetic and non-identifying",
         )
         require(
-            asset["asset_kind"] in {"photograph", "illustration", "audio", "video", "document"},
+            asset["asset_kind"]
+            in {"photograph", "illustration", "avatar", "portrait", "audio", "video", "document"},
             "media_asset: invalid kind",
         )
         originals = [r for r in per_asset[asset_id] if r["representation_role"] == "original"]
@@ -191,9 +193,12 @@ def validate_media_rows(tables, as_of_date):
         if asset_id not in provenance or len(originals) != 1:
             continue
         origin = provenance[asset_id]
+        operation = json.loads(originals[0]["recipe_json"]).get("operation")
         require(
-            origin["source_kind"] == "original" and origin["license_id"] == "MIT",
-            "media_provenance: this phase accepts only original MIT assets",
+            origin["license_id"] == "MIT"
+            and origin["source_kind"]
+            == ("ai_generated" if operation == "ai_portrait" else "original"),
+            "media_provenance: only original or declared AI-generated MIT assets are accepted",
         )
         require(
             origin["original_content_sha256"] == originals[0]["content_sha256"],
@@ -214,7 +219,24 @@ def validate_media_rows(tables, as_of_date):
             if mime.startswith("audio/")
             else "document"
         )
-        require(asset["asset_kind"] == expected_kind, "media_asset: original kind/MIME mismatch")
+        if asset["asset_kind"] == "avatar" or operation in m.DRAWN_AVATAR_OPERATIONS:
+            require(
+                asset["asset_kind"] == "avatar"
+                and operation in m.DRAWN_AVATAR_OPERATIONS
+                and mime == "image/png",
+                "media_asset: avatar kind/recipe/MIME mismatch",
+            )
+        elif asset["asset_kind"] == "portrait" or operation == "ai_portrait":
+            require(
+                asset["asset_kind"] == "portrait"
+                and operation == "ai_portrait"
+                and mime == "image/jpeg",
+                "media_asset: portrait kind/recipe/MIME mismatch",
+            )
+        else:
+            require(
+                asset["asset_kind"] == expected_kind, "media_asset: original kind/MIME mismatch"
+            )
     for digest in contents:
         require(content_uses[digest] > 0, "media_content: unreferenced content metadata")
     for digest, data in blob_map.items():
@@ -240,6 +262,44 @@ def validate_media_rows(tables, as_of_date):
                     physical == expected,
                     "media_representation: encoded dimensions/duration/pages mismatch",
                 )
+    party_kinds = {r["party_id"]: r["party_kind"] for r in tables["core_party"]}
+    recipes = {
+        asset_id: json.loads(provenance[asset_id]["recipe_json"])
+        for asset_id in assets
+        if asset_id in provenance
+    }
+    employees = {r["person_party_id"] for r in tables["core_employee"]}
+    suggested = {
+        r["party_id"]: name_presentation(r["given_name"], r["name_locale"])
+        for r in tables["core_person"]
+    }
+    available = {
+        (recipe.get("portrait_set"), recipe.get("presentation"))
+        for recipe in recipes.values()
+        if recipe.get("operation") == "ai_portrait"
+    }
+    for row in tables["media_party_avatar"]:
+        recipe = recipes.get(row["asset_id"], {})
+        require(
+            recipe.get("operation")
+            in m.AVATAR_OPERATIONS.get(party_kinds.get(row["party_id"]), ()),
+            "media_party_avatar: avatar does not suit the party kind",
+        )
+        if recipe.get("operation") == "ai_portrait":
+            require(
+                (recipe.get("portrait_set") == "formal") == (row["party_id"] in employees),
+                "media_party_avatar: employees take formal portraits and other people casual",
+            )
+            wanted = suggested.get(row["party_id"])
+            require(
+                (recipe.get("portrait_set"), wanted) not in available
+                or recipe.get("presentation") == wanted,
+                "media_party_avatar: portrait does not suit the given name",
+            )
+    require(
+        not tables["media_party_avatar"] or len(tables["media_party_avatar"]) == len(party_kinds),
+        "media_party_avatar: every party requires an avatar when any is linked",
+    )
     membership = {row["asset_id"] for row in tables["media_collection_item"]}
     tagged = {row["asset_id"] for row in tables["media_asset_tag"]}
     for asset_id in assets:
@@ -255,11 +315,19 @@ def validate_media_source(snapshot):
     module = json.loads(snapshot.modules_json)["media"]
     if (
         not isinstance(module, dict)
-        or set(module) != {"schema_version", "schema_sha256", "lock_sha256", "processor", "config"}
-        or module["schema_version"] != "0.1.0"
+        or set(module)
+        != {
+            "schema_version",
+            "schema_sha256",
+            "lock_sha256",
+            "processor",
+            "config",
+            "portraits_sha256",
+        }
+        or module["schema_version"] != "0.2.0"
         or any(
             not isinstance(module[key], str) or re.fullmatch(r"[0-9a-f]{64}", module[key]) is None
-            for key in ("schema_sha256", "lock_sha256")
+            for key in ("schema_sha256", "lock_sha256", "portraits_sha256")
         )
         or not isinstance(module["processor"], dict)
         or set(module["processor"]) != {"pillow", "zlib", "jpeg", "jpeg_turbo"}
@@ -274,6 +342,39 @@ def validate_media_source(snapshot):
     config = MediaConfig(**module["config"])
     rows = snapshot.row_maps()
     validate_media_rows(rows, config_from_json(snapshot.config_json).as_of_date)
-    for singular, plural in (("asset", "assets"), ("collection", "collections"), ("tag", "tags")):
-        if len(rows[f"media_{singular}"]) != getattr(config, plural):
-            raise ValidationError([f"media_{singular}: count differs from configuration"])
+    expected = {
+        "asset": config.assets
+        + config.person_avatars
+        + config.organisation_avatars
+        + config.formal_portraits
+        + config.casual_portraits,
+        "collection": config.collections,
+        "tag": config.tags,
+        "party_avatar": len(rows["core_party"]) if config.organisation_avatars else 0,
+    }
+    for name, count in expected.items():
+        if len(rows[f"media_{name}"]) != count:
+            raise ValidationError([f"media_{name}: count differs from configuration"])
+    recipes = [json.loads(row["recipe_json"]) for row in rows["media_provenance"]]
+    operations = Counter(recipe.get("operation") for recipe in recipes)
+    sets = Counter(r.get("portrait_set") for r in recipes if r.get("operation") == "ai_portrait")
+    if (
+        operations["person_avatar"] != config.person_avatars
+        or operations["organisation_emblem"] != config.organisation_avatars
+        or sets["formal"] != config.formal_portraits
+        or sets["casual"] != config.casual_portraits
+    ):
+        raise ValidationError(["media_asset: avatar/portrait count differs from configuration"])
+    known = {
+        entry["sha256"]: entry
+        for entry in json.loads(resource_text("portraits", "manifest.json"))["portraits"]
+    }
+    for row in rows["media_provenance"]:
+        recipe = json.loads(row["recipe_json"])
+        if recipe.get("operation") == "ai_portrait":
+            entry = known.get(row["original_content_sha256"])
+            if entry is None or any(
+                recipe.get(key) != entry[key]
+                for key in ("portrait_code", "portrait_set", "presentation", "source_sha256")
+            ):
+                raise ValidationError(["media_provenance: portrait is not in the manifest"])
