@@ -1,6 +1,6 @@
 # AhataDB 1.0.0 release preparation
 
-Status: prepared locally; publication pending. The owner authorised module review, fixes, documentation and release package generation. No Git tag/push, GitHub Release, package-index upload or external asset acquisition is part of this work. The standard MIT licence names Stamatis Kapetanakis.
+The owner authorised the **[v1.0.0 GitHub release and downloadable assets](https://github.com/stam66/AhataDB/releases/tag/v1.0.0)** after local release preparation. This includes the release tag, uploads and necessary CI/documentation pushes. Repository visibility is unchanged. Package-index publication and external asset acquisition remain on hold. The standard MIT licence names Stamatis Kapetanakis. Preparation reports record their pre-publication state; GitHub release metadata records publication.
 
 ## Packages
 

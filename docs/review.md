@@ -50,3 +50,7 @@ The owner authorised PostgreSQL and MySQL/MariaDB support, including native sche
 ## v1.0 release preparation authorisation
 
 The owner authorised review of all modules, fixes, updated documentation and local release packages. This includes updating a vulnerable optional dependency and recording the resulting source/encoder identities. Publication, pushes/tags and external asset acquisition remain on hold. Stable compatibility and support decisions are documented in `compatibility.md`; no in-place migration or clinical validation is claimed.
+
+## v1.0 GitHub publication authorisation
+
+The owner explicitly requested creation of the release with downloadable assets. The v1.0.0 GitHub tag/release, asset uploads and necessary CI/documentation fixes and pushes are authorised. Keep repository visibility unchanged. Package-index publication, further releases and external acquisition remain outside this request. The original pre-publication verification reports remain historical records; GitHub metadata records the publication.

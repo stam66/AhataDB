@@ -4,7 +4,7 @@ A freely redistributable example database built around **Ahata Group**, an entir
 
 **All six distributions are implemented.** Core provides people, organisations, employees, addresses, contacts, countries, currencies, locations and hierarchies. Retail adds products, customers/suppliers, orders, shipments, invoices/payments, inventory, discounts, returns, credit notes and refunds. Media adds original PNG/SVG, audio/video/PDF fixtures, optional BLOB storage, collections, tags and provenance. Health adds synthetic patients/clinicians, visits, diagnoses/procedures, medication orders/administrations, labs, measurements and factual reports. Integration adds explicit product, patient-placeholder and educational-document bridges; Lite retains all relational data with zero BLOB payload rows.
 
-Version **1.0.0** is prepared for release. [Release packages and verification](docs/release.md), [compatibility policy](docs/compatibility.md), [changelog](CHANGELOG.md) and [dependency notices](THIRD_PARTY_NOTICES.md) describe this baseline. Publication and external asset acquisition remain on hold.
+Download **[AhataDB v1.0.0](https://github.com/stam66/AhataDB/releases/tag/v1.0.0)** for ready-to-query databases and source packages. [Release packages and verification](docs/release.md), [compatibility policy](docs/compatibility.md), [changelog](CHANGELOG.md) and [dependency notices](THIRD_PARTY_NOTICES.md) describe this baseline. External asset acquisition remains on hold.
 
 ## Use the release databases
 
@@ -94,7 +94,7 @@ ahatadb build-server-set --engine postgresql --from-snapshot exports/integrated-
 ahatadb validate-server --engine postgresql --namespace ahata_demo_all
 ```
 
-Use `--engine mysql` or `mariadb` with their respective connection settings. Native builders create fresh schemas/databases and refuse existing targets. IDs, values, source identity and Lite's zero-payload policy are preserved. [Phase 6](docs/phase6.md) documents setup, dialect differences, metadata, failure behaviour, limits and live conformance commands. Acquisition and publication remain on hold.
+Use `--engine mysql` or `mariadb` with their respective connection settings. Native builders create fresh schemas/databases and refuse existing targets. IDs, values, source identity and Lite's zero-payload policy are preserved. [Phase 6](docs/phase6.md) documents setup, dialect differences, metadata, failure behaviour, limits and live conformance commands. External acquisition remains on hold; the v1.0.0 GitHub release is authorised.
 
 ## Explore and edit
 

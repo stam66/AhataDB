@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 — prepared locally, publication pending
+## 1.0.0
 
 First stable AhataDB package and example dataset baseline.
 
@@ -13,7 +13,8 @@ First stable AhataDB package and example dataset baseline.
 - Reproducible pinned generation, validators, constraints, indexes, views, triggers and offline/live conformance suites.
 - Hardened malformed source/configuration manifest handling so invalid input returns actionable errors.
 - Updated optional Pillow from 12.2.0 to 13.0.0 following the release dependency audit; Media processor/lock identities and the release dataset ID reflect the new environment. Earlier development snapshots and SQLite artifacts are preserved.
-- Added compatibility/support policy, third-party notices, machine-readable dependency inventory and verified local release packaging.
+- Added compatibility/support policy, third-party notices, machine-readable dependency inventory and verified release packaging.
+- Corrected CI YAML parsing of the wheelhouse download command before GitHub publication.
 
 See `docs/release.md` for commands, artifact definitions, executed verification and remaining scope. No external media or proprietary example database is incorporated. The standard MIT licence names Stamatis Kapetanakis.
 
