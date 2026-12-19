@@ -18,3 +18,5 @@ The Python wheel and source distribution contain AhataDB's code/resources and li
 Exact upstream licence texts copied from the installed pinned distributions are under `notices/`. Pillow's supplied licence text includes its bundled-library notices. `notices/dependencies.json` records versions, scope, notice filenames and SHA-256 hashes. The labels above describe upstream metadata; the supplied texts govern. Native server products and Python itself are separate installations. Development/test tools are installed separately from `requirements/dev.txt` and are not bundled.
 
 Reference lookups and Health terminology/scenarios are small original fixtures, documented under `reference/`. No proprietary example database, external clinical terminology catalogue or externally acquired media is included. Asset authorship, recipes and hashes are in the source and database-set provenance manifests.
+
+The portraits in `assets/portraits` were generated with Grok by xAI. They are AI-generated and depict no real person.

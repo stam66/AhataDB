@@ -59,7 +59,7 @@ ahatadb build --from-snapshot exports/media-small --module media
 ahatadb export-media --from-snapshot exports/media-small --output exports/original-media
 ```
 
-This generates 20 original fixtures (PNG/SVG illustrations, WAV tones, AVI animations and PDF documents) plus raster previews/thumbnails, and a picture for every person and organisation through `vw_media_party_avatar`: 93 AI-generated portraits (52 formal for employees, 41 casual for everyone else) and 12 drawn organisation emblems. The portraits ship with the package, depict no real person and are recorded as `ai_generated`; nothing is downloaded. Use the same snapshot with `--module core` or `--module retail` to project those files. Without `--with-retail`, Media requires only Core. `--without-blobs` retains metadata/provenance while omitting payloads; see [Phase 3](docs/phase3.md). No external acquisition or publication command is implemented.
+This generates 20 original fixtures (PNG/SVG illustrations, WAV tones, AVI animations and PDF documents) plus raster previews/thumbnails, and a picture for every person and organisation through `vw_media_party_avatar`: 93 portraits generated with Grok by xAI (52 formal for employees, 41 casual for everyone else) and 12 drawn organisation emblems. The portraits ship with the package, depict no real person and are recorded as `ai_generated`; nothing is downloaded. Use the same snapshot with `--module core` or `--module retail` to project those files. Without `--with-retail`, Media requires only Core. `--without-blobs` retains metadata/provenance while omitting payloads; see [Phase 3](docs/phase3.md). No external acquisition or publication command is implemented.
 
 ## Synthetic Health
 
